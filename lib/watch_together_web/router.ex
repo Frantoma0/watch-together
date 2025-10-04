@@ -24,6 +24,10 @@ defmodule WatchTogetherWeb.Router do
   # API пътищата си остават същите
   scope "/api", WatchTogetherWeb do
     pipe_through :api
+
+    # Добави този нов ред:
+    get "/rooms/:id", RoomController, :show
+
     resources "/videos", VideoController, only: [:index, :create] do
       post "/room", RoomController, :create
     end

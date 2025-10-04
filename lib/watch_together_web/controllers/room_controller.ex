@@ -27,4 +27,13 @@ defmodule WatchTogetherWeb.RoomController do
         |> json(%{errors: changeset})
     end
   end
+  def show(conn, %{"id" => room_id}) do
+    # Трябва да създадем Rooms.get_room_with_video!/1
+    case Rooms.get_room_with_video!(room_id) do
+      nil ->
+        conn |> put_status(:not_found) |> json(%{error: "Room not found"})
+      room ->
+        json(conn, %{data: room})
+    end
+  end
 end

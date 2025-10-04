@@ -1,9 +1,6 @@
 defmodule WatchTogetherWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :watch_together
 
-  # The session will be stored in the cookie and signed,
-  # this means its contents can be read but not tampered with.
-  # Set :encryption_salt if you would also like to encrypt it.
   @session_options [
     store: :cookie,
     key: "_watch_together_key",
@@ -11,11 +8,26 @@ defmodule WatchTogetherWeb.Endpoint do
     same_site: "Lax"
   ]
 
+  # --- SOCKET DEFINITIONS ---
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [connect_info: [session: @session_options]],
     longpoll: [connect_info: [session: @session_options]]
-  # Code reloading can be explicitly enabled under the
-  # :code_reloader configuration of your endpoint.
+
+  socket "/socket", WatchTogetherWeb.UserSocket,
+    websocket: true,
+    longpoll: false
+
+  # --- PLUG PIPELINE ---
+  # Apply CORS early so static files (uploads) are served with CORS headers.
+  plug CORSPlug, origin: ["http://localhost:5173"]
+
+  # Serve uploaded files from priv/static/uploads
+  plug Plug.Static,
+  at: "/",
+  from: :watch_together,
+  gzip: false,
+  only: ~w(assets fonts images uploads favicon.ico robots.txt)
+
   if code_reloading? do
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
     plug Phoenix.LiveReloader
@@ -38,8 +50,6 @@ defmodule WatchTogetherWeb.Endpoint do
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options
-  plug CORSPlug,
-  origins: ["http://localhost:5173"] # Позволяваме заявки от нашия бъдещ frontend сървър
 
-plug WatchTogetherWeb.Router
+  plug WatchTogetherWeb.Router
 end

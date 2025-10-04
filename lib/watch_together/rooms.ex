@@ -19,4 +19,8 @@ defmodule WatchTogether.Rooms do
     # Изпълняваме записа в базата данни.
     |> Repo.insert()
   end
+  def get_room_with_video!(id) do
+    Repo.get!(Room, id)
+    |> Repo.preload(:video)
+  end
 end

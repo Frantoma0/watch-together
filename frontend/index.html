@@ -1,73 +1,52 @@
-<!-- priv/static/index.html -->
+<!-- frontend/index.html -->
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>WatchTogether - Upload</title>
+    <title>WatchTogether</title>
 </head>
 <body>
-    <h1>Upload Video</h1>
-    <form id="upload-form">
-        <!-- Добавяме и поле за заглавие, защото контролерът го очаква -->
-        <div>
-            <label for="title">Title:</label>
-            <input type="text" name="video[title]" id="title" required>
-        </div>
-        <br>
-        <div>
-            <label for="file">File:</label>
-            <input type="file" name="video[file]" id="file" required>
-        </div>
-        <br>
-        <button type="submit">Upload</button>
-    </form>
-
-    <hr>
-    <h2>Uploaded Videos</h2>
-    <ul id="video-list">
-        <!-- Списъкът с видеа ще се появи тук -->
-    </ul>
-
-    <script>
-        const form = document.getElementById('upload-form');
-        const videoList = document.getElementById('video-list');
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const formData = new FormData(form);
-
-            // Изпращаме файла към API endpoint-а
-            const response = await fetch('/api/videos', {
-                method: 'POST',
-                body: formData
-            });
-
-            if (response.ok) {
-                alert('Upload successful!');
-                form.reset(); // Изчисти формата
-                loadVideos(); // Презареди списъка
-            } else {
-                const result = await response.json();
-                alert('Upload failed: ' + JSON.stringify(result.errors || result.error));
-            }
-        });
-
-        async function loadVideos() {
-            const response = await fetch('/api/videos');
-            const videos = await response.json();
-            
-            videoList.innerHTML = ''; // Изчисти стария списък
-            videos.data.forEach(video => {
-                const li = document.createElement('li');
-                // Промени video.title с реалното име на полето
-                li.innerHTML = `<strong>${video.title}</strong> (Status: ${video.status})`;
-                videoList.appendChild(li);
-            });
-        }
-        
-        // Зареди видеата при първоначално отваряне на страницата
-        loadVideos();
-    </script>
-</body>
+    <!-- ====================================================== -->
+    <!-- ЕКРАН 1: НАЧАЛЕН ЕКРАН -->
+    <!-- ====================================================== -->
+    <div id="home-screen">
+      <h1>WatchTogether</h1>
+      
+      <div id="join-section">
+        <h2>Join an Existing Room</h2>
+        <input type="text" id="room-code-input" placeholder="Enter Room Code">
+        <button id="join-room-btn">Join Room</button>
+      </div>
+  
+      <hr>
+  
+      <div id="create-section">
+        <h2>Or Create a New Room</h2>
+        <p>First, upload a video if you haven't already:</p>
+        <form id="upload-form">
+          <!-- ... (формата за качване си остава същата) ... -->
+        </form>
+  
+        <hr>
+        <h3>Available Videos:</h3>
+        <ul id="video-list">
+          <!-- Списък с видеа и "Create Room" бутони -->
+        </ul>
+      </div>
+    </div>
+  
+    <!-- ====================================================== -->
+    <!-- ЕКРАН 2: ЕКРАН ЗА ГЛЕДАНЕ -->
+    <!-- ====================================================== -->
+    <div id="watch-screen" style="display: none;">
+      <h1 id="room-title">Now Watching...</h1>
+      <div id="share-link-container"></div>
+      <video id="player" width="800" controls crossorigin="anonymous"></video>
+      <h3>Participants:</h3>
+      <ul id="participants-list"></ul>
+    </div>
+  
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

@@ -8,9 +8,18 @@ defmodule WatchTogether.Accounts.User do
   schema "users" do
     field :email, :string
     field :password_hash, :string
-    field :role, :string
-    field :storage_quota_bytes, :integer
-    field :storage_used_bytes, :integer
+    field :role, :string, default: "user"
+    field :storage_quota_bytes, :integer, default: 0
+    field :storage_used_bytes, :integer, default: 0
+
+    has_many :videos, WatchTogether.Media.Video, foreign_key: :uploaded_by_id
+
+    # Един потребител може да бъде член на много стаи.
+    has_many :room_memberships, WatchTogether.Rooms.RoomMember
+
+    # Един потребител може да бъде хост на много стаи.
+    has_many :hosted_rooms, WatchTogether.Rooms.Room, foreign_key: :host_user_id
+
 
     timestamps(type: :utc_datetime_usec)
   end

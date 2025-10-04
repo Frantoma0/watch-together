@@ -1,4 +1,3 @@
-version: '3.7'
 services:
   db:
     image: postgres:14
@@ -31,7 +30,8 @@ services:
       # ще се отразяват веднага вътре в контейнера.
       - ./:/app
     # Команда, която се изпълнява при стартиране на контейнера
-    command: sh -c "mix deps.get && mix compile && mix ecto.setup && mix phx.server"
+    command: sh -c "mix deps.get && mix compile && mix ecto.migrate && mix phx.server"
+    
 
 
 volumes:

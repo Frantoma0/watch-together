@@ -1,24 +1,145 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+import './style.css';
+import * as ui from './ui.js';
+import * as api from './api.js';
+import * as socket from './socket.js';
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+// ======================================================
+// 1. ГЛОБАЛНИ ПРОМЕНЛИВИ И РЕФЕРЕНЦИИ
+// ======================================================
+let isSyncing = false;
+const uploadForm = document.getElementById('upload-form');
+const videoList = document.getElementById('video-list');
+const joinRoomBtn = document.getElementById('join-room-btn');
+const roomCodeInput = document.getElementById('room-code-input');
+const player = document.getElementById('player'); // Взимаме референция към плейъра веднъж тук
 
-setupCounter(document.querySelector('#counter'))
+// ======================================================
+// 2. ДЕФИНИЦИИ НА ФУНКЦИИ И EVENT LISTENERS
+// ======================================================
+
+// --- ЛОГИКА ЗА СИНХРОНИЗАЦИЯ ---
+function setupVideoEventListeners(channel) {
+    player.addEventListener("play", () => {
+        if (isSyncing) { isSyncing = false; return; }
+        socket.push("play", { time: player.currentTime });
+    });
+    player.addEventListener("pause", () => {
+        if (isSyncing) { isSyncing = false; return; }
+        socket.push("pause", { time: player.currentTime });
+    });
+    player.addEventListener("seeked", () => {
+        if (isSyncing) { isSyncing = false; return; }
+        socket.push("seek", { time: player.currentTime });
+    });
+}
+
+function setupChannelEventListeners(channel) {
+    channel.on("play", (payload) => {
+        console.log("Received 'play' event:", payload);
+        isSyncing = true;
+        player.currentTime = payload.time;
+        player.play();
+    });
+    channel.on("pause", (payload) => {
+        console.log("Received 'pause' event:", payload);
+        isSyncing = true;
+        player.currentTime = payload.time;
+        player.pause();
+    });
+    channel.on("seek", (payload) => {
+        console.log("Received 'seek' event:", payload);
+        isSyncing = true;
+        player.currentTime = payload.time;
+    });
+}
+
+// --- ЛОГИКА ЗА КАЧВАНЕ НА ВИДЕО ---
+uploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(uploadForm);
+    try {
+        await api.createVideo(formData);
+        alert('Upload successful!');
+        uploadForm.reset();
+        const videosResponse = await api.getVideos();
+        ui.updateVideoList(videosResponse.data);
+    } catch (error) {
+        alert('Upload failed. See console for details.');
+        console.error(error);
+    }
+});
+
+// --- ЛОГИКА ЗА СЪЗДАВАНЕ НА СТАЯ (ХОСТ) ---
+videoList.addEventListener('click', async (e) => {
+    if (e.target.tagName === 'BUTTON' && e.target.dataset.videoId) {
+        const button = e.target;
+        button.disabled = true;
+        button.innerText = 'Creating...';
+        try {
+            const videoId = button.dataset.videoId;
+            const roomResponse = await api.createRoom(videoId);
+            const roomId = roomResponse.data.room_id;
+            const videosResponse = await api.getVideos();
+            const video = videosResponse.data.find(v => v.id == videoId);
+
+            ui.showWatchScreen(video);
+            ui.displayShareLink(roomId, video);
+            
+            const channel = socket.connectToChannel(roomId);
+            setupChannelEventListeners(channel);
+            setupVideoEventListeners(channel); // Хостът и изпраща, и получава
+        } catch (error) {
+            alert('Could not create room. See console for details.');
+            console.error(error);
+            button.disabled = false;
+            button.innerText = 'Create Room';
+        }
+    }
+});
+
+// --- ЛОГИКА ЗА ПРИСЪЕДИНЯВАНЕ КЪМ СТАЯ (ГОСТ) ---
+joinRoomBtn.addEventListener('click', async () => {
+    const roomId = roomCodeInput.value.trim();
+    if (!roomId) return alert('Please enter a room code.');
+
+    joinRoomBtn.disabled = true;
+    joinRoomBtn.innerText = 'Joining...';
+    try {
+        const roomResponse = await api.getRoom(roomId);
+        const video = roomResponse.data.video;
+
+        ui.showWatchScreen(video);
+        
+        const channel = socket.connectToChannel(roomId);
+        setupChannelEventListeners(channel); // Гостът само получава
+    } catch (error) {
+        alert('Could not join room. Invalid code or server error.');
+        console.error(error);
+        joinRoomBtn.disabled = false;
+        joinRoomBtn.innerText = 'Join Room';
+    }
+});
+
+// ======================================================
+// 3. ИНИЦИАЛИЗАЦИЯ
+// ======================================================
+async function initialize() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomIdFromUrl = urlParams.get('roomId');
+    if (roomIdFromUrl) {
+        console.log(`Attempting to join room ${roomIdFromUrl} from URL...`);
+        roomCodeInput.value = roomIdFromUrl;
+        joinRoomBtn.click();
+    } else {
+        ui.showHomeScreen();
+        try {
+            const videosResponse = await api.getVideos();
+            ui.updateVideoList(videosResponse.data);
+        } catch (error) {
+            console.error(error);
+            alert("Could not load video list from the server.");
+        }
+    }
+}
+
+initialize();
