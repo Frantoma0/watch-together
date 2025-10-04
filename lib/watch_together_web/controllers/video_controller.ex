@@ -1,0 +1,48 @@
+# lib/watch_together_web/controllers/video_controller.ex
+
+defmodule WatchTogetherWeb.VideoController do
+  use WatchTogetherWeb, :controller
+
+  # Прякорите остават същите
+  alias WatchTogether.Media
+  alias WatchTogether.Accounts.User
+  alias WatchTogether.Repo
+
+  # ПРОМЯНА #1: Функцията index вече връща JSON
+  # Frontend-ът очаква списък с видеа в JSON формат.
+  def index(conn, _params) do
+    videos = Media.list_videos()
+    json(conn, %{data: videos})
+  end
+
+  # ПРОМЯНА #2: Функцията new е ИЗТРИТА
+  # Вече не ни е нужна, защото формата за качване е в статичния index.html файл,
+  # а не в Phoenix темплейт. Това премахва една от грешките.
+
+  # ПРОМЯНА #3: Функцията create е изцяло преработена, за да връща JSON
+  def create(conn, %{"video" => %{"title" => title, "file" => %Plug.Upload{} = file}}) do
+    # Тази част остава същата
+    test_user = Repo.get_by!(User, email: "test@example.com")
+    attrs = %{"title" => title}
+
+    case Media.create_video_with_upload(test_user, file, attrs) do
+      # При успех: връщаме статус 201 Created и данните за новото видео
+      {:ok, video} ->
+        conn
+        |> put_status(:created)
+        |> json(%{data: video})
+
+      # При грешка с changeset: връщаме статус 422 и грешките
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{errors: changeset})
+
+      # При друга грешка (напр. от файла): връщаме статус 400 Bad Request и съобщението
+      {:error, error_message} when is_binary(error_message) ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: error_message})
+    end
+  end
+end
