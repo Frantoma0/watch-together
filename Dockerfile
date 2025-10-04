@@ -32,7 +32,7 @@ RUN mix deps.get
 FROM elixir:1.15-alpine AS app
 
 # Инсталираме само нужните неща за работа, не за компилация
-RUN apk add --no-cache openssl ncurses-libs git inotify-tools
+RUN apk add --no-cache openssl ncurses-libs git inotify-tools ffmpeg
 
 WORKDIR /app
 
