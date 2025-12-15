@@ -53,6 +53,39 @@ function setupChannelEventListeners(channel) {
     });
 }
 
+// --- ЛОГИКА ЗА КАЧВАНЕ НА СУБТИТРИ ---
+function handleSubtitleUpload(videoId) {
+    const language = prompt('Enter subtitle language code (e.g., en, bg, es):');
+    if (!language) return;
+
+    const label = prompt('Enter subtitle label (e.g., English, Български):');
+    if (!label) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.vtt';
+
+    input.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('language', language);
+        formData.append('label', label);
+        formData.append('file', file);
+
+        try {
+            await api.createSubtitle(videoId, formData);
+            alert('Subtitle uploaded successfully!');
+        } catch (error) {
+            alert('Failed to upload subtitle. See console for details.');
+            console.error(error);
+        }
+    };
+
+    input.click();
+}
+
 // --- ЛОГИКА ЗА КАЧВАНЕ НА ВИДЕО ---
 uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -73,6 +106,15 @@ uploadForm.addEventListener('submit', async (e) => {
 videoList.addEventListener('click', async (e) => {
     if (e.target.tagName === 'BUTTON' && e.target.dataset.videoId) {
         const button = e.target;
+
+        // Check if it's the subtitle button
+        if (button.className === 'add-subtitle-btn') {
+            const videoId = button.dataset.videoId;
+            handleSubtitleUpload(videoId);
+            return;
+        }
+
+        // Original "Create Room" logic
         button.disabled = true;
         button.innerText = 'Creating...';
         try {
@@ -84,7 +126,7 @@ videoList.addEventListener('click', async (e) => {
 
             ui.showWatchScreen(video);
             ui.displayShareLink(roomId, video);
-            
+
             const channel = socket.connectToChannel(roomId);
             setupChannelEventListeners(channel);
             setupVideoEventListeners(channel); // Хостът и изпраща, и получава
