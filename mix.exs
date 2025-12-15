@@ -68,7 +68,7 @@ defmodule WatchTogether.MixProject do
       {:bandit, "~> 1.5"},
       {:cors_plug, "~> 2.0"},
       {:oban, "~> 2.18"},
-      {:bcrypt_elixir, "~> 3.0"}
+      {:pbkdf2_elixir, "~> 2.0"}
     ]
   end
 
