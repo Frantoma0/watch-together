@@ -3,6 +3,9 @@
 defmodule WatchTogetherWeb.Router do
   use WatchTogetherWeb, :router
 
+  # Import auth plugs BEFORE using them in pipelines
+  import WatchTogetherWeb.Plugs.Auth, only: [load_current_user: 2, require_authenticated_user: 2]
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -20,9 +23,6 @@ defmodule WatchTogetherWeb.Router do
   pipeline :api_authenticated do
     plug :require_authenticated_user
   end
-
-  # Import auth plugs
-  import WatchTogetherWeb.Plugs.Auth, only: [load_current_user: 2, require_authenticated_user: 2]
 
   scope "/", WatchTogetherWeb do
     pipe_through :browser
