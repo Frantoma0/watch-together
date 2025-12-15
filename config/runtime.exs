@@ -19,6 +19,9 @@ import Config
 if System.get_env("PHX_SERVER") do
   config :watch_together, WatchTogetherWeb.Endpoint, server: true
 end
+
+# Production-only configuration
+if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """
@@ -64,6 +67,7 @@ end
       port: port
     ],
     secret_key_base: secret_key_base
+end
 
   # ## SSL Support
   #
