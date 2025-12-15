@@ -46,7 +46,7 @@ defmodule WatchTogetherWeb.Endpoint do
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library(),
-    length: 500_000_000  # 500MB upload limit
+    length: 17_000_000_000  # 17GB upload limit
 
   plug Plug.MethodOverride
   plug Plug.Head
