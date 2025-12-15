@@ -21,11 +21,11 @@ defmodule WatchTogetherWeb.VideoController do
 
   # ПРОМЯНА #3: Функцията create е изцяло преработена, за да връща JSON
   def create(conn, %{"video" => %{"title" => title, "file" => %Plug.Upload{} = file}}) do
-    # Тази част остава същата
-    test_user = Repo.get_by!(User, email: "test@example.com")
+    # Use the authenticated user from conn.assigns
+    current_user = conn.assigns.current_user
     attrs = %{"title" => title}
 
-    case Media.create_video_with_upload(test_user, file, attrs) do
+    case Media.create_video_with_upload(current_user, file, attrs) do
       # При успех: връщаме статус 201 Created и данните за новото видео
       {:ok, video} ->
         # Queue transcode job in background

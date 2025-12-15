@@ -14,21 +14,46 @@ defmodule WatchTogetherWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug :load_current_user
   end
+
+  pipeline :api_authenticated do
+    plug :require_authenticated_user
+  end
+
+  # Import auth plugs
+  import WatchTogetherWeb.Plugs.Auth, only: [load_current_user: 2, require_authenticated_user: 2]
 
   scope "/", WatchTogetherWeb do
     pipe_through :browser
     # ТОЗИ БЛОК ВЕЧЕ Е ПРАЗЕН. Phoenix няма да обработва заявки към "/".
   end
 
-  # API пътищата си остават същите
+  # Public API routes (no authentication required)
   scope "/api", WatchTogetherWeb do
     pipe_through :api
 
-    # Добави този нов ред:
-    get "/rooms/:id", RoomController, :show
+    # Authentication routes
+    post "/users/register", UserController, :register
+    post "/sessions/login", SessionController, :login
+    delete "/sessions/logout", SessionController, :logout
+    get "/sessions/me", SessionController, :me
 
-    resources "/videos", VideoController, only: [:index, :create] do
+    # Public video listing
+    get "/videos", VideoController, :index
+
+    # Public room viewing (for guests)
+    get "/rooms/:id", RoomController, :show
+  end
+
+  # Protected API routes (authentication required)
+  scope "/api", WatchTogetherWeb do
+    pipe_through [:api, :api_authenticated]
+
+    # Protected video operations
+    post "/videos", VideoController, :create
+
+    resources "/videos", VideoController, only: [] do
       post "/room", RoomController, :create
       # Subtitle routes
       get "/subtitles", SubtitleController, :index
