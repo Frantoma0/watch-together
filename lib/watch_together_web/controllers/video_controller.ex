@@ -20,7 +20,7 @@ defmodule WatchTogetherWeb.VideoController do
   # а не в Phoenix темплейт. Това премахва една от грешките.
 
   # ПРОМЯНА #3: Функцията create е изцяло преработена, за да връща JSON
-  def create(conn, %{"video" => %{"title" => title, "file" => %Plug.Upload{} = file}}) do
+  def create(conn, %{"title" => title, "file" => %Plug.Upload{} = file}) do
     # Use the authenticated user from conn.assigns
     current_user = conn.assigns.current_user
     attrs = %{"title" => title}
