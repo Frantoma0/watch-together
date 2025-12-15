@@ -148,58 +148,53 @@ defmodule WatchTogether.Media do
         end
 
         # Convert subtitle if needed
-        subtitle_source = if needs_conversion do
-          case convert_subtitle_to_vtt(upload.path, final_save_path) do
-            :ok -> final_save_path
-            {:error, reason} -> return {:error, "Subtitle conversion failed: #{reason}"}
+        with :ok <- if needs_conversion do
+          convert_subtitle_to_vtt(upload.path, final_save_path)
+        else
+          :ok
+        end do
+          # Get file size
+          size_bytes =
+            case File.stat(if needs_conversion, do: final_save_path, else: upload.path) do
+              {:ok, %File.Stat{size: size}} -> size
+              {:error, _} -> 0
+            end
+
+          subtitle_attrs = %{
+            "video_id" => video_id,
+            "language" => language,
+            "label" => label,
+            "storage_path" => public_path,
+            "size_bytes" => size_bytes
+          }
+
+          # Copy file and create DB record
+          Ecto.Multi.new()
+          |> Ecto.Multi.run(:copy_file, fn _, _ ->
+            # Skip copy if already converted (already at final_save_path)
+            if needs_conversion do
+              {:ok, nil}
+            else
+              case File.cp(upload.path, final_save_path) do
+                :ok -> {:ok, nil}
+                {:error, reason} -> {:error, "Failed to copy file: #{inspect(reason)}"}
+              end
+            end
+          end)
+          |> Ecto.Multi.insert(:subtitle, Subtitle.changeset(%Subtitle{}, subtitle_attrs))
+          |> Repo.transaction()
+          |> case do
+            {:ok, %{subtitle: subtitle}} -> {:ok, subtitle}
+            {:error, :copy_file, error_reason, _} -> {:error, error_reason}
+            {:error, :subtitle, changeset, _} -> {:error, changeset}
           end
         else
-          upload.path
+          {:error, reason} -> {:error, "Subtitle conversion failed: #{reason}"}
         end
-
-        # Get file size
-        size_bytes =
-          case File.stat(if needs_conversion, do: final_save_path, else: upload.path) do
-            {:ok, %File.Stat{size: size}} -> size
-            {:error, _} -> 0
-          end
-
-        subtitle_attrs = %{
-          "video_id" => video_id,
-          "language" => language,
-          "label" => label,
-          "storage_path" => public_path,
-          "size_bytes" => size_bytes
-        }
-
-        # Copy file and create DB record
-        result = Ecto.Multi.new()
-        |> Ecto.Multi.run(:copy_file, fn _, _ ->
-          # Skip copy if already converted (already at final_save_path)
-          if needs_conversion do
-            {:ok, nil}
-          else
-            case File.cp(upload.path, final_save_path) do
-              :ok -> {:ok, nil}
-              {:error, reason} -> {:error, "Failed to copy file: #{inspect(reason)}"}
-            end
-          end
-        end)
-        |> Ecto.Multi.insert(:subtitle, Subtitle.changeset(%Subtitle{}, subtitle_attrs))
-        |> Repo.transaction()
-        |> case do
-          {:ok, %{subtitle: subtitle}} -> {:ok, subtitle}
-          {:error, :copy_file, error_reason, _} -> {:error, error_reason}
-          {:error, :subtitle, changeset, _} -> {:error, changeset}
-        end
-
-        result
     end
   end
 
-  @doc """
-  Converts various subtitle formats (.srt, .ass, .ssa, .sub) to .vtt using FFmpeg.
-  """
+  # Converts various subtitle formats (.srt, .ass, .ssa, .sub) to .vtt using FFmpeg.
   defp convert_subtitle_to_vtt(input_path, output_path) do
     # Use FFmpeg to convert subtitle
     args = [
