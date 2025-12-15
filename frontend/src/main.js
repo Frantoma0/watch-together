@@ -213,11 +213,20 @@ function handleSubtitleUpload(videoId) {
 
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = '.vtt';
+    // Accept multiple subtitle formats - will be auto-converted to .vtt
+    input.accept = '.vtt,.srt,.ass,.ssa,.sub';
 
     input.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
+
+        // Show converting message if not .vtt
+        const ext = file.name.split('.').pop().toLowerCase();
+        const needsConversion = ext !== 'vtt';
+
+        if (needsConversion) {
+            alert(`Uploading ${ext.toUpperCase()} file. It will be automatically converted to VTT format...`);
+        }
 
         const formData = new FormData();
         formData.append('language', language);
@@ -226,7 +235,9 @@ function handleSubtitleUpload(videoId) {
 
         try {
             await api.createSubtitle(videoId, formData);
-            alert('Subtitle uploaded successfully!');
+            alert(needsConversion
+                ? 'Subtitle converted and uploaded successfully!'
+                : 'Subtitle uploaded successfully!');
         } catch (error) {
             alert('Failed to upload subtitle. See console for details.');
             console.error(error);

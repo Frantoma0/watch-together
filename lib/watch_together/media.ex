@@ -118,6 +118,7 @@ defmodule WatchTogether.Media do
 
   @doc """
   Creates a subtitle with file upload.
+  Automatically converts non-VTT formats (.srt, .ass, .ssa, .sub) to .vtt using FFmpeg.
   """
   def create_subtitle_with_upload(video_id, %Plug.Upload{} = upload, language, label) do
     # Verify video exists
@@ -126,13 +127,18 @@ defmodule WatchTogether.Media do
         {:error, "Video not found"}
 
       _video ->
-        # Create unique filename
-        ext = Path.extname(upload.filename || ".vtt")
-        unique_filename = "subtitle_#{System.unique_integer([:positive])}#{ext}"
+        # Get the original file extension
+        original_ext = Path.extname(upload.filename) |> String.downcase()
+
+        # Determine if conversion is needed
+        needs_conversion = original_ext != ".vtt"
+
+        # Create unique filename (always .vtt)
+        unique_filename = "subtitle_#{System.unique_integer([:positive])}.vtt"
 
         # Create directory structure: subtitles/<video_id>/
         video_subtitles_dir = Path.join(@subtitles_dir, to_string(video_id))
-        save_path = Path.join(video_subtitles_dir, unique_filename)
+        final_save_path = Path.join(video_subtitles_dir, unique_filename)
         public_path = "/uploads/subtitles/#{video_id}/#{unique_filename}"
 
         # Ensure directory exists
@@ -141,9 +147,19 @@ defmodule WatchTogether.Media do
           {:error, reason} -> {:error, "Failed to create subtitles dir: #{inspect(reason)}"}
         end
 
+        # Convert subtitle if needed
+        subtitle_source = if needs_conversion do
+          case convert_subtitle_to_vtt(upload.path, final_save_path) do
+            :ok -> final_save_path
+            {:error, reason} -> return {:error, "Subtitle conversion failed: #{reason}"}
+          end
+        else
+          upload.path
+        end
+
         # Get file size
         size_bytes =
-          case File.stat(upload.path) do
+          case File.stat(if needs_conversion, do: final_save_path, else: upload.path) do
             {:ok, %File.Stat{size: size}} -> size
             {:error, _} -> 0
           end
@@ -157,11 +173,16 @@ defmodule WatchTogether.Media do
         }
 
         # Copy file and create DB record
-        Ecto.Multi.new()
+        result = Ecto.Multi.new()
         |> Ecto.Multi.run(:copy_file, fn _, _ ->
-          case File.cp(upload.path, save_path) do
-            :ok -> {:ok, nil}
-            {:error, reason} -> {:error, "Failed to copy file: #{inspect(reason)}"}
+          # Skip copy if already converted (already at final_save_path)
+          if needs_conversion do
+            {:ok, nil}
+          else
+            case File.cp(upload.path, final_save_path) do
+              :ok -> {:ok, nil}
+              {:error, reason} -> {:error, "Failed to copy file: #{inspect(reason)}"}
+            end
           end
         end)
         |> Ecto.Multi.insert(:subtitle, Subtitle.changeset(%Subtitle{}, subtitle_attrs))
@@ -171,7 +192,32 @@ defmodule WatchTogether.Media do
           {:error, :copy_file, error_reason, _} -> {:error, error_reason}
           {:error, :subtitle, changeset, _} -> {:error, changeset}
         end
+
+        result
     end
+  end
+
+  @doc """
+  Converts various subtitle formats (.srt, .ass, .ssa, .sub) to .vtt using FFmpeg.
+  """
+  defp convert_subtitle_to_vtt(input_path, output_path) do
+    # Use FFmpeg to convert subtitle
+    args = [
+      "-i", input_path,
+      "-f", "webvtt",
+      "-y",  # Overwrite output file if exists
+      output_path
+    ]
+
+    case System.cmd("ffmpeg", args, stderr_to_stdout: true) do
+      {_output, 0} ->
+        :ok
+      {output, _exit_code} ->
+        {:error, "FFmpeg conversion failed: #{output}"}
+    end
+  rescue
+    e in ErlangError ->
+      {:error, "FFmpeg not found. Please install FFmpeg: #{inspect(e)}"}
   end
 
   # ===================================
