@@ -1,7 +1,7 @@
 defmodule WatchTogether.Media.Video do
   use Ecto.Schema
   import Ecto.Changeset
-  @derive {Jason.Encoder, only: [:id, :title, :status, :storage_path, :duration_seconds, :inserted_at]}
+  @derive {Jason.Encoder, only: [:id, :title, :status, :storage_path, :manifest_path, :duration_seconds, :inserted_at]}
 
   alias WatchTogether.Accounts.User
   alias WatchTogether.Media.Subtitle
@@ -45,6 +45,7 @@ defmodule WatchTogether.Media.Video do
     |> cast(attrs, [
       :title,
       :storage_path,
+      :manifest_path,
       :status,
       :visibility,
       :duration_seconds,

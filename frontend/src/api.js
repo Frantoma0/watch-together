@@ -28,3 +28,18 @@ export async function createVideo(formData) {
     if (!response.ok) throw new Error("Failed to upload video");
     return response.json();
 }
+
+export async function getSubtitles(videoId) {
+  const response = await fetch(`${API_BASE}/videos/${videoId}/subtitles`);
+  if (!response.ok) throw new Error("Failed to fetch subtitles");
+  return response.json();
+}
+
+export async function createSubtitle(videoId, formData) {
+  const response = await fetch(`${API_BASE}/videos/${videoId}/subtitles`, {
+    method: 'POST',
+    body: formData
+  });
+  if (!response.ok) throw new Error("Failed to upload subtitle");
+  return response.json();
+}

@@ -28,6 +28,9 @@ defmodule WatchTogetherWeb.VideoController do
     case Media.create_video_with_upload(test_user, file, attrs) do
       # При успех: връщаме статус 201 Created и данните за новото видео
       {:ok, video} ->
+        # Queue transcode job in background
+        Media.queue_transcode(video.id)
+
         conn
         |> put_status(:created)
         |> json(%{data: video})

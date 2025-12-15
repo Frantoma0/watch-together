@@ -5,8 +5,11 @@ defmodule WatchTogether.Media do
   import Ecto.Query, warn: false
   alias WatchTogether.Repo
   alias WatchTogether.Media.Video
+  alias WatchTogether.Media.Subtitle
+  alias WatchTogether.Workers.TranscodeWorker
 
   @upload_dir Path.join(["priv", "static", "uploads"])
+  @subtitles_dir Path.join(["priv", "static", "uploads", "subtitles"])
 
   def list_videos do
     Repo.all(Video)
@@ -98,5 +101,89 @@ defmodule WatchTogether.Media do
       {output, _} ->
         {:error, "ffprobe command failed: #{output}"}
     end
+  end
+
+  # ===================================
+  # SUBTITLE FUNCTIONS
+  # ===================================
+
+  @doc """
+  Returns the list of subtitles for a given video.
+  """
+  def list_subtitles_for_video(video_id) do
+    Subtitle
+    |> where([s], s.video_id == ^video_id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Creates a subtitle with file upload.
+  """
+  def create_subtitle_with_upload(video_id, %Plug.Upload{} = upload, language, label) do
+    # Verify video exists
+    case Repo.get(Video, video_id) do
+      nil ->
+        {:error, "Video not found"}
+
+      _video ->
+        # Create unique filename
+        ext = Path.extname(upload.filename || ".vtt")
+        unique_filename = "subtitle_#{System.unique_integer([:positive])}#{ext}"
+
+        # Create directory structure: subtitles/<video_id>/
+        video_subtitles_dir = Path.join(@subtitles_dir, to_string(video_id))
+        save_path = Path.join(video_subtitles_dir, unique_filename)
+        public_path = "/uploads/subtitles/#{video_id}/#{unique_filename}"
+
+        # Ensure directory exists
+        case File.mkdir_p(video_subtitles_dir) do
+          :ok -> :ok
+          {:error, reason} -> {:error, "Failed to create subtitles dir: #{inspect(reason)}"}
+        end
+
+        # Get file size
+        size_bytes =
+          case File.stat(upload.path) do
+            {:ok, %File.Stat{size: size}} -> size
+            {:error, _} -> 0
+          end
+
+        subtitle_attrs = %{
+          "video_id" => video_id,
+          "language" => language,
+          "label" => label,
+          "storage_path" => public_path,
+          "size_bytes" => size_bytes
+        }
+
+        # Copy file and create DB record
+        Ecto.Multi.new()
+        |> Ecto.Multi.run(:copy_file, fn _, _ ->
+          case File.cp(upload.path, save_path) do
+            :ok -> {:ok, nil}
+            {:error, reason} -> {:error, "Failed to copy file: #{inspect(reason)}"}
+          end
+        end)
+        |> Ecto.Multi.insert(:subtitle, Subtitle.changeset(%Subtitle{}, subtitle_attrs))
+        |> Repo.transaction()
+        |> case do
+          {:ok, %{subtitle: subtitle}} -> {:ok, subtitle}
+          {:error, :copy_file, error_reason, _} -> {:error, error_reason}
+          {:error, :subtitle, changeset, _} -> {:error, changeset}
+        end
+    end
+  end
+
+  # ===================================
+  # TRANSCODE FUNCTIONS
+  # ===================================
+
+  @doc """
+  Queues a background transcode job for a video.
+  """
+  def queue_transcode(video_id) do
+    %{video_id: video_id}
+    |> TranscodeWorker.new()
+    |> Oban.insert()
   end
 end

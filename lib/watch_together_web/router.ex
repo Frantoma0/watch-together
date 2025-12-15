@@ -30,6 +30,9 @@ defmodule WatchTogetherWeb.Router do
 
     resources "/videos", VideoController, only: [:index, :create] do
       post "/room", RoomController, :create
+      # Subtitle routes
+      get "/subtitles", SubtitleController, :index
+      post "/subtitles", SubtitleController, :create
     end
   end
 

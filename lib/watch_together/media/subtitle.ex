@@ -2,6 +2,7 @@ defmodule WatchTogether.Media.Subtitle do
   use Ecto.Schema
   import Ecto.Changeset
 
+  @derive {Jason.Encoder, only: [:id, :language, :label, :storage_path, :size_bytes, :video_id, :inserted_at]}
   @primary_key {:id, :binary_id, autogenerate: true}
 
   schema "subtitles" do
@@ -17,7 +18,7 @@ defmodule WatchTogether.Media.Subtitle do
   @doc false
   def changeset(subtitle, attrs) do
     subtitle
-    |> cast(attrs, [:language, :label, :storage_path, :size_bytes])
-    |> validate_required([:language, :label, :storage_path, :size_bytes])
+    |> cast(attrs, [:language, :label, :storage_path, :size_bytes, :video_id])
+    |> validate_required([:language, :label, :storage_path, :size_bytes, :video_id])
   end
 end
