@@ -6,6 +6,7 @@ defmodule WatchTogether.Media do
   alias WatchTogether.Repo
   alias WatchTogether.Media.Video
   alias WatchTogether.Media.Subtitle
+  alias WatchTogether.Workers.TranscodeWorker
 
   @upload_dir Path.join(["priv", "static", "uploads"])
   @subtitles_dir Path.join(["priv", "static", "uploads", "subtitles"])
@@ -171,5 +172,18 @@ defmodule WatchTogether.Media do
           {:error, :subtitle, changeset, _} -> {:error, changeset}
         end
     end
+  end
+
+  # ===================================
+  # TRANSCODE FUNCTIONS
+  # ===================================
+
+  @doc """
+  Queues a background transcode job for a video.
+  """
+  def queue_transcode(video_id) do
+    %{video_id: video_id}
+    |> TranscodeWorker.new()
+    |> Oban.insert()
   end
 end

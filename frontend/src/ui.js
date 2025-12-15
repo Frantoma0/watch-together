@@ -1,5 +1,6 @@
 // frontend/src/ui.js
 import * as api from './api.js';
+import { initializePlayer } from './player.js';
 
 // Взимаме референции към всички елементи, които ще управляваме
 const homeScreen = document.getElementById('home-screen');
@@ -14,15 +15,32 @@ export function showHomeScreen() {
   homeScreen.style.display = 'block';
 }
 
-export async function showWatchScreen({ id, title, storage_path }) {
+export async function showWatchScreen({ id, title, storage_path, manifest_path, status }) {
   homeScreen.style.display = 'none';
   watchScreen.style.display = 'block';
   roomTitle.innerText = `Now Watching: ${title}`;
-  player.src = `http://localhost:4000${storage_path}`;
 
   // Clear existing subtitle tracks
   const existingTracks = player.querySelectorAll('track');
   existingTracks.forEach(track => track.remove());
+
+  // Determine which video source to use
+  let videoUrl;
+  if (status === 'ready' && manifest_path) {
+    // Use HLS manifest if transcoding is complete
+    videoUrl = `http://localhost:4000${manifest_path}`;
+    console.log('Using HLS stream:', videoUrl);
+  } else {
+    // Fall back to original video
+    videoUrl = `http://localhost:4000${storage_path}`;
+    console.log('Using original video:', videoUrl);
+    if (status === 'transcoding') {
+      console.warn('Video is still transcoding, using original');
+    }
+  }
+
+  // Initialize player with HLS support
+  initializePlayer(player, videoUrl);
 
   // Load and add subtitles
   try {

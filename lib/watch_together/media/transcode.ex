@@ -16,7 +16,7 @@ defmodule WatchTogether.Media.Transcode do
   @doc false
   def changeset(transcode, attrs) do
     transcode
-    |> cast(attrs, [:preset, :status, :manifest_path, :logs, :attempts])
-    |> validate_required([:preset, :status, :manifest_path, :attempts])
+    |> cast(attrs, [:preset, :status, :manifest_path, :logs, :attempts, :video_id])
+    |> validate_required([:status, :video_id])
   end
 end

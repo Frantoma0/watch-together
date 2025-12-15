@@ -12,6 +12,8 @@ defmodule WatchTogether.Application do
       WatchTogether.Repo,
       {DNSCluster, query: Application.get_env(:watch_together, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: WatchTogether.PubSub},
+      # Oban background job processor
+      {Oban, Application.fetch_env!(:watch_together, Oban)},
       # Start a worker by calling: WatchTogether.Worker.start_link(arg)
       # {WatchTogether.Worker, arg},
       # Start to serve requests, typically the last entry
