@@ -205,12 +205,6 @@ async function handleKickUser(userId) {
 // ======================================================
 
 function handleSubtitleUpload(videoId) {
-    const language = prompt('Enter subtitle language code (e.g., en, bg, es):');
-    if (!language) return;
-
-    const label = prompt('Enter subtitle label (e.g., English, Български):');
-    if (!label) return;
-
     const input = document.createElement('input');
     input.type = 'file';
     // Accept multiple subtitle formats - will be auto-converted to .vtt
@@ -219,6 +213,9 @@ function handleSubtitleUpload(videoId) {
     input.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
+
+        // Auto-detect language from filename (e.g., "movie.en.srt" -> "en")
+        const { language, label } = detectLanguageFromFilename(file.name);
 
         // Show converting message if not .vtt
         const ext = file.name.split('.').pop().toLowerCase();
@@ -245,6 +242,40 @@ function handleSubtitleUpload(videoId) {
     };
 
     input.click();
+}
+
+// Auto-detect language from subtitle filename
+function detectLanguageFromFilename(filename) {
+    // Common language code mappings
+    const languageMap = {
+        'en': 'English',
+        'bg': 'Български',
+        'es': 'Español',
+        'fr': 'Français',
+        'de': 'Deutsch',
+        'it': 'Italiano',
+        'pt': 'Português',
+        'ru': 'Русский',
+        'ja': '日本語',
+        'zh': '中文',
+        'ar': 'العربية',
+        'hi': 'हिन्दी'
+    };
+
+    // Remove file extension
+    const nameWithoutExt = filename.replace(/\.(vtt|srt|ass|ssa|sub)$/i, '');
+
+    // Try to find language code pattern (e.g., ".en", ".bg", "_en", "_bg")
+    const langMatch = nameWithoutExt.match(/[._-]([a-z]{2})$/i);
+
+    if (langMatch) {
+        const langCode = langMatch[1].toLowerCase();
+        const langLabel = languageMap[langCode] || langCode.toUpperCase();
+        return { language: langCode, label: langLabel };
+    }
+
+    // Default to English if no language detected
+    return { language: 'en', label: 'English' };
 }
 
 uploadForm.addEventListener('submit', async (e) => {
