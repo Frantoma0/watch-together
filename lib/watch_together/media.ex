@@ -148,11 +148,11 @@ defmodule WatchTogether.Media do
         end
 
         # Convert subtitle if needed
-        with :ok <- if needs_conversion do
-          convert_subtitle_to_vtt(upload.path, final_save_path)
-        else
-          :ok
-        end do
+        with :ok <- (if needs_conversion do
+                       convert_subtitle_to_vtt(upload.path, final_save_path)
+                     else
+                       :ok
+                     end) do
           # Get file size
           size_bytes =
             case File.stat(if needs_conversion, do: final_save_path, else: upload.path) do
