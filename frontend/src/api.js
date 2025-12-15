@@ -105,3 +105,24 @@ export async function getCurrentUser() {
   const data = await response.json();
   return data.data;
 }
+
+// ===================================
+// ROOM MEMBER API FUNCTIONS
+// ===================================
+
+export async function getRoomMembers(roomId) {
+  const response = await fetch(`${API_BASE}/rooms/${roomId}/members`, {
+    headers: getHeaders()
+  });
+  if (!response.ok) throw new Error("Failed to fetch room members");
+  return response.json();
+}
+
+export async function kickRoomMember(roomId, userId) {
+  const response = await fetch(`${API_BASE}/rooms/${roomId}/members/${userId}`, {
+    method: 'DELETE',
+    headers: getHeaders()
+  });
+  if (!response.ok) throw new Error("Failed to kick user");
+  return response.json();
+}

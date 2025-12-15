@@ -1,23 +1,45 @@
 // frontend/src/socket.js
 
 import { Socket } from "phoenix";
+import * as auth from './auth.js';
 
 let channel = null;
+let currentSocket = null;
 
 // Тази функция установява връзката и се присъединява към канала
-export function connectToChannel(roomId) {
-  // Създаваме сокет връзка към Phoenix сървъра
-  const socket = new Socket("ws://localhost:4000/socket", { params: { userToken: "123" } });
-  socket.connect();
+export function connectToChannel(roomId, onJoinCallback) {
+  // Get current user
+  const user = auth.getUser();
+  if (!user) {
+    console.error("Cannot connect to channel: user not authenticated");
+    return null;
+  }
 
-  // Създаваме канал за конкретната стая
-  channel = socket.channel(`room:${roomId}`, {});
+  // Disconnect existing channel if any
+  if (channel) {
+    channel.leave();
+  }
+  if (currentSocket) {
+    currentSocket.disconnect();
+  }
+
+  // Създаваме сокет връзка към Phoenix сървъра
+  currentSocket = new Socket("ws://localhost:4000/socket", { params: { userToken: "123" } });
+  currentSocket.connect();
+
+  // Създаваме канал за конкретната стая, passing user_id
+  channel = currentSocket.channel(`room:${roomId}`, { user_id: user.id });
 
   // Присъединяваме се към канала
   channel.join()
-    .receive("ok", () => console.log(`Joined channel "room:${roomId}" successfully!`))
+    .receive("ok", (response) => {
+      console.log(`Joined channel "room:${roomId}" successfully!`, response);
+      if (onJoinCallback) {
+        onJoinCallback(response);
+      }
+    })
     .receive("error", (resp) => console.error("Failed to join channel.", resp));
-    
+
   return channel;
 }
 
@@ -29,5 +51,19 @@ export function push(event, payload) {
       .receive("error", (reasons) => console.error(`Failed to push '${event}'`, reasons));
   } else {
     console.error("Cannot push event, channel is not connected.");
+  }
+}
+
+// Get the current channel instance
+export function getChannel() {
+  return channel;
+}
+
+// Kick a user from the room (host only)
+export function kickUser(userId) {
+  if (channel) {
+    channel.push("kick_user", { user_id: userId })
+      .receive("ok", () => console.log(`User ${userId} kicked successfully.`))
+      .receive("error", (reasons) => console.error(`Failed to kick user`, reasons));
   }
 }

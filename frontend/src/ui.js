@@ -9,6 +9,7 @@ const videoList = document.getElementById('video-list');
 const roomTitle = document.getElementById('room-title');
 const player = document.getElementById('player');
 const shareLinkContainer = document.getElementById('share-link-container');
+const participantsList = document.getElementById('participants-list');
 
 export function showHomeScreen() {
   watchScreen.style.display = 'none';
@@ -97,4 +98,66 @@ export function updateVideoList(videos) {
     li.appendChild(subtitleButton);
     videoList.appendChild(li);
   });
+}
+
+export function updateParticipantList(members, isHost, currentUserId, kickCallback) {
+  if (!participantsList) return;
+
+  participantsList.innerHTML = '';
+
+  if (members.length === 0) {
+    participantsList.innerHTML = '<li>No participants yet</li>';
+    return;
+  }
+
+  members.forEach(member => {
+    const li = document.createElement('li');
+    li.style.marginBottom = '10px';
+
+    let displayText = member.email;
+
+    // Mark current user
+    if (member.user_id === currentUserId) {
+      displayText += ' (You)';
+    }
+
+    // Add host badge
+    if (member.role === 'host') {
+      displayText += ' 👑';
+    }
+
+    li.innerHTML = `<span>${displayText}</span>`;
+
+    // Add kick button if current user is host and this is not the current user
+    if (isHost && member.user_id !== currentUserId) {
+      const kickBtn = document.createElement('button');
+      kickBtn.innerText = 'Kick';
+      kickBtn.style.marginLeft = '10px';
+      kickBtn.style.backgroundColor = '#ff4444';
+      kickBtn.style.color = 'white';
+      kickBtn.onclick = () => {
+        if (confirm(`Are you sure you want to kick ${member.email}?`)) {
+          kickCallback(member.user_id);
+        }
+      };
+      li.appendChild(kickBtn);
+    }
+
+    participantsList.appendChild(li);
+  });
+}
+
+export function showHostControls(isHost) {
+  // Show host status in the room title
+  const hostIndicator = document.getElementById('host-indicator');
+  if (hostIndicator) {
+    hostIndicator.style.display = isHost ? 'inline' : 'none';
+  }
+
+  // Could add more host-specific UI elements here
+  if (isHost) {
+    console.log('Host controls enabled');
+  } else {
+    console.log('Participant mode - controls disabled');
+  }
 }

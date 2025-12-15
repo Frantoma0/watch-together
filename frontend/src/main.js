@@ -8,6 +8,8 @@ import * as auth from './auth.js';
 // 1. ГЛОБАЛНИ ПРОМЕНЛИВИ И РЕФЕРЕНЦИИ
 // ======================================================
 let isSyncing = false;
+let isHost = false;
+let currentRoomId = null;
 const authScreen = document.getElementById('auth-screen');
 const homeScreen = document.getElementById('home-screen');
 const loginForm = document.getElementById('login-form');
@@ -112,14 +114,26 @@ async function showHomeScreenAuthenticated() {
 function setupVideoEventListeners(channel) {
     player.addEventListener("play", () => {
         if (isSyncing) { isSyncing = false; return; }
+        if (!isHost) {
+            console.warn("Only the host can control playback");
+            return;
+        }
         socket.push("play", { time: player.currentTime });
     });
     player.addEventListener("pause", () => {
         if (isSyncing) { isSyncing = false; return; }
+        if (!isHost) {
+            console.warn("Only the host can control playback");
+            return;
+        }
         socket.push("pause", { time: player.currentTime });
     });
     player.addEventListener("seeked", () => {
         if (isSyncing) { isSyncing = false; return; }
+        if (!isHost) {
+            console.warn("Only the host can control playback");
+            return;
+        }
         socket.push("seek", { time: player.currentTime });
     });
 }
@@ -142,6 +156,48 @@ function setupChannelEventListeners(channel) {
         isSyncing = true;
         player.currentTime = payload.time;
     });
+    channel.on("user_joined", (payload) => {
+        console.log("User joined:", payload.user_id);
+        loadRoomMembers();
+    });
+    channel.on("user_left", (payload) => {
+        console.log("User left:", payload.user_id);
+        loadRoomMembers();
+    });
+    channel.on("user_kicked", (payload) => {
+        console.log("User kicked:", payload.user_id);
+        const currentUser = auth.getUser();
+        if (currentUser && currentUser.id === payload.user_id) {
+            alert("You have been kicked from the room");
+            location.reload();
+        } else {
+            loadRoomMembers();
+        }
+    });
+}
+
+async function loadRoomMembers() {
+    if (!currentRoomId) return;
+
+    try {
+        const response = await api.getRoomMembers(currentRoomId);
+        const currentUser = auth.getUser();
+        ui.updateParticipantList(response.data, isHost, currentUser ? currentUser.id : null, handleKickUser);
+    } catch (error) {
+        console.error("Failed to load room members:", error);
+    }
+}
+
+async function handleKickUser(userId) {
+    if (!currentRoomId) return;
+
+    try {
+        await socket.kickUser(userId);
+        console.log(`Kicked user ${userId}`);
+    } catch (error) {
+        console.error("Failed to kick user:", error);
+        alert("Failed to kick user");
+    }
 }
 
 // ======================================================
@@ -217,13 +273,25 @@ videoList.addEventListener('click', async (e) => {
             const videoId = button.dataset.videoId;
             const roomResponse = await api.createRoom(videoId);
             const roomId = roomResponse.data.room_id;
+            currentRoomId = roomId;
+
             const videosResponse = await api.getVideos();
             const video = videosResponse.data.find(v => v.id == videoId);
 
             ui.showWatchScreen(video);
             ui.displayShareLink(roomId, video);
 
-            const channel = socket.connectToChannel(roomId);
+            const channel = socket.connectToChannel(roomId, (response) => {
+                // Room creator is always the host
+                isHost = response.is_host || true;
+                console.log("Joined as host:", isHost);
+
+                // Load initial participant list
+                loadRoomMembers();
+
+                // Show host controls if applicable
+                ui.showHostControls(isHost);
+            });
             setupChannelEventListeners(channel);
             setupVideoEventListeners(channel);
         } catch (error) {
@@ -244,11 +312,23 @@ joinRoomBtn.addEventListener('click', async () => {
     try {
         const roomResponse = await api.getRoom(roomId);
         const video = roomResponse.data.video;
+        currentRoomId = roomId;
 
         ui.showWatchScreen(video);
 
-        const channel = socket.connectToChannel(roomId);
+        const channel = socket.connectToChannel(roomId, (response) => {
+            // Check if user is the host
+            isHost = response.is_host || false;
+            console.log("Joined room. Is host:", isHost);
+
+            // Load initial participant list
+            loadRoomMembers();
+
+            // Show host controls if applicable
+            ui.showHostControls(isHost);
+        });
         setupChannelEventListeners(channel);
+        setupVideoEventListeners(channel);
     } catch (error) {
         alert('Could not join room. Invalid code or server error.');
         console.error(error);
