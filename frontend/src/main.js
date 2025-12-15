@@ -274,8 +274,8 @@ function detectLanguageFromFilename(filename) {
         return { language: langCode, label: langLabel };
     }
 
-    // Default to English if no language detected
-    return { language: 'en', label: 'English' };
+    // Default to Bulgarian if no language detected
+    return { language: 'bg', label: 'Български' };
 }
 
 uploadForm.addEventListener('submit', async (e) => {
