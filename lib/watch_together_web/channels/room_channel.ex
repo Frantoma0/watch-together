@@ -18,8 +18,8 @@ defmodule WatchTogetherWeb.RoomChannel do
     # Add user to room members
     Rooms.add_member_to_room(room_id, user_id)
 
-    # Broadcast user joined event
-    broadcast!(socket, "user_joined", %{user_id: user_id})
+    # Schedule broadcast after join completes
+    send(self(), :after_join)
 
     # Get current member count
     member_count = Rooms.count_room_members(room_id)
@@ -30,6 +30,13 @@ defmodule WatchTogetherWeb.RoomChannel do
   # Fallback if no user_id is provided
   def join("room:" <> _room_id, _payload, _socket) do
     {:error, %{reason: "user_id is required"}}
+  end
+
+  # Called after join completes to broadcast user_joined event
+  def handle_info(:after_join, socket) do
+    user_id = socket.assigns[:user_id]
+    broadcast!(socket, "user_joined", %{user_id: user_id})
+    {:noreply, socket}
   end
 
   # Обработва събитие "play", изпратено от хоста
