@@ -2,22 +2,113 @@ import './style.css';
 import * as ui from './ui.js';
 import * as api from './api.js';
 import * as socket from './socket.js';
+import * as auth from './auth.js';
 
 // ======================================================
 // 1. ГЛОБАЛНИ ПРОМЕНЛИВИ И РЕФЕРЕНЦИИ
 // ======================================================
 let isSyncing = false;
+const authScreen = document.getElementById('auth-screen');
+const homeScreen = document.getElementById('home-screen');
+const loginForm = document.getElementById('login-form');
+const registerForm = document.getElementById('register-form');
+const loginFormContainer = document.getElementById('login-form-container');
+const registerFormContainer = document.getElementById('register-form-container');
+const showRegisterLink = document.getElementById('show-register');
+const showLoginLink = document.getElementById('show-login');
+const logoutBtn = document.getElementById('logout-btn');
+const userEmailSpan = document.getElementById('user-email');
 const uploadForm = document.getElementById('upload-form');
 const videoList = document.getElementById('video-list');
 const joinRoomBtn = document.getElementById('join-room-btn');
 const roomCodeInput = document.getElementById('room-code-input');
-const player = document.getElementById('player'); // Взимаме референция към плейъра веднъж тук
+const player = document.getElementById('player');
 
 // ======================================================
-// 2. ДЕФИНИЦИИ НА ФУНКЦИИ И EVENT LISTENERS
+// 2. AUTH LOGIC
 // ======================================================
 
-// --- ЛОГИКА ЗА СИНХРОНИЗАЦИЯ ---
+// Show/hide login and register forms
+showRegisterLink.addEventListener('click', (e) => {
+  e.preventDefault();
+  loginFormContainer.style.display = 'none';
+  registerFormContainer.style.display = 'block';
+});
+
+showLoginLink.addEventListener('click', (e) => {
+  e.preventDefault();
+  registerFormContainer.style.display = 'none';
+  loginFormContainer.style.display = 'block';
+});
+
+// Handle registration
+registerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('register-email').value;
+  const password = document.getElementById('register-password').value;
+
+  try {
+    const response = await api.register(email, password);
+    auth.saveAuth(response.data.token, response.data);
+    showHomeScreenAuthenticated();
+    alert('Registration successful!');
+  } catch (error) {
+    alert('Registration failed: ' + error.message);
+    console.error(error);
+  }
+});
+
+// Handle login
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+
+  try {
+    const response = await api.login(email, password);
+    auth.saveAuth(response.data.token, response.data);
+    showHomeScreenAuthenticated();
+  } catch (error) {
+    alert('Login failed: ' + error.message);
+    console.error(error);
+  }
+});
+
+// Handle logout
+logoutBtn.addEventListener('click', async () => {
+  await api.logout();
+  auth.clearAuth();
+  location.reload();
+});
+
+function showAuthScreen() {
+  authScreen.style.display = 'block';
+  homeScreen.style.display = 'none';
+}
+
+async function showHomeScreenAuthenticated() {
+  authScreen.style.display = 'none';
+  homeScreen.style.display = 'block';
+
+  const user = auth.getUser();
+  if (user) {
+    userEmailSpan.textContent = user.email;
+  }
+
+  // Load videos
+  try {
+    const videosResponse = await api.getVideos();
+    ui.updateVideoList(videosResponse.data);
+  } catch (error) {
+    console.error(error);
+    alert("Could not load video list from the server.");
+  }
+}
+
+// ======================================================
+// 3. VIDEO SYNC LOGIC
+// ======================================================
+
 function setupVideoEventListeners(channel) {
     player.addEventListener("play", () => {
         if (isSyncing) { isSyncing = false; return; }
@@ -53,7 +144,10 @@ function setupChannelEventListeners(channel) {
     });
 }
 
-// --- ЛОГИКА ЗА КАЧВАНЕ НА СУБТИТРИ ---
+// ======================================================
+// 4. VIDEO/SUBTITLE UPLOAD
+// ======================================================
+
 function handleSubtitleUpload(videoId) {
     const language = prompt('Enter subtitle language code (e.g., en, bg, es):');
     if (!language) return;
@@ -86,7 +180,6 @@ function handleSubtitleUpload(videoId) {
     input.click();
 }
 
-// --- ЛОГИКА ЗА КАЧВАНЕ НА ВИДЕО ---
 uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(uploadForm);
@@ -102,7 +195,10 @@ uploadForm.addEventListener('submit', async (e) => {
     }
 });
 
-// --- ЛОГИКА ЗА СЪЗДАВАНЕ НА СТАЯ (ХОСТ) ---
+// ======================================================
+// 5. ROOM LOGIC
+// ======================================================
+
 videoList.addEventListener('click', async (e) => {
     if (e.target.tagName === 'BUTTON' && e.target.dataset.videoId) {
         const button = e.target;
@@ -129,7 +225,7 @@ videoList.addEventListener('click', async (e) => {
 
             const channel = socket.connectToChannel(roomId);
             setupChannelEventListeners(channel);
-            setupVideoEventListeners(channel); // Хостът и изпраща, и получава
+            setupVideoEventListeners(channel);
         } catch (error) {
             alert('Could not create room. See console for details.');
             console.error(error);
@@ -139,7 +235,6 @@ videoList.addEventListener('click', async (e) => {
     }
 });
 
-// --- ЛОГИКА ЗА ПРИСЪЕДИНЯВАНЕ КЪМ СТАЯ (ГОСТ) ---
 joinRoomBtn.addEventListener('click', async () => {
     const roomId = roomCodeInput.value.trim();
     if (!roomId) return alert('Please enter a room code.');
@@ -151,9 +246,9 @@ joinRoomBtn.addEventListener('click', async () => {
         const video = roomResponse.data.video;
 
         ui.showWatchScreen(video);
-        
+
         const channel = socket.connectToChannel(roomId);
-        setupChannelEventListeners(channel); // Гостът само получава
+        setupChannelEventListeners(channel);
     } catch (error) {
         alert('Could not join room. Invalid code or server error.');
         console.error(error);
@@ -163,24 +258,32 @@ joinRoomBtn.addEventListener('click', async () => {
 });
 
 // ======================================================
-// 3. ИНИЦИАЛИЗАЦИЯ
+// 6. INITIALIZATION
 // ======================================================
 async function initialize() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const roomIdFromUrl = urlParams.get('roomId');
-    if (roomIdFromUrl) {
-        console.log(`Attempting to join room ${roomIdFromUrl} from URL...`);
-        roomCodeInput.value = roomIdFromUrl;
-        joinRoomBtn.click();
-    } else {
-        ui.showHomeScreen();
-        try {
-            const videosResponse = await api.getVideos();
-            ui.updateVideoList(videosResponse.data);
-        } catch (error) {
-            console.error(error);
-            alert("Could not load video list from the server.");
+    // Check if user is authenticated
+    if (auth.isAuthenticated()) {
+        // Verify token is still valid
+        const user = await api.getCurrentUser();
+        if (user) {
+            // Check if there's a room to join from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomIdFromUrl = urlParams.get('roomId');
+            if (roomIdFromUrl) {
+                console.log(`Attempting to join room ${roomIdFromUrl} from URL...`);
+                showHomeScreenAuthenticated();
+                roomCodeInput.value = roomIdFromUrl;
+                joinRoomBtn.click();
+            } else {
+                showHomeScreenAuthenticated();
+            }
+        } else {
+            // Token invalid, clear and show auth
+            auth.clearAuth();
+            showAuthScreen();
         }
+    } else {
+        showAuthScreen();
     }
 }
 

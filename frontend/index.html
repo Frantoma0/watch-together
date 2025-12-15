@@ -8,26 +8,70 @@
 </head>
 <body>
     <!-- ====================================================== -->
+    <!-- AUTH SCREEN: LOGIN/REGISTER -->
+    <!-- ====================================================== -->
+    <div id="auth-screen" style="display: none;">
+      <h1>WatchTogether</h1>
+      <div style="max-width: 400px; margin: 0 auto;">
+        <div id="login-form-container">
+          <h2>Login</h2>
+          <form id="login-form">
+            <div>
+              <input type="email" id="login-email" placeholder="Email" required style="width: 100%; padding: 8px; margin-bottom: 10px;">
+            </div>
+            <div>
+              <input type="password" id="login-password" placeholder="Password" required style="width: 100%; padding: 8px; margin-bottom: 10px;">
+            </div>
+            <button type="submit" style="padding: 10px 20px;">Login</button>
+            <p>Don't have an account? <a href="#" id="show-register">Register</a></p>
+          </form>
+        </div>
+
+        <div id="register-form-container" style="display: none;">
+          <h2>Register</h2>
+          <form id="register-form">
+            <div>
+              <input type="email" id="register-email" placeholder="Email" required style="width: 100%; padding: 8px; margin-bottom: 10px;">
+            </div>
+            <div>
+              <input type="password" id="register-password" placeholder="Password (min 6 characters)" required style="width: 100%; padding: 8px; margin-bottom: 10px;">
+            </div>
+            <button type="submit" style="padding: 10px 20px;">Register</button>
+            <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================== -->
     <!-- ЕКРАН 1: НАЧАЛЕН ЕКРАН -->
     <!-- ====================================================== -->
-    <div id="home-screen">
-      <h1>WatchTogether</h1>
-      
+    <div id="home-screen" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>WatchTogether</h1>
+        <div id="user-info">
+          <span id="user-email"></span>
+          <button id="logout-btn" style="margin-left: 10px;">Logout</button>
+        </div>
+      </div>
+
       <div id="join-section">
         <h2>Join an Existing Room</h2>
         <input type="text" id="room-code-input" placeholder="Enter Room Code">
         <button id="join-room-btn">Join Room</button>
       </div>
-  
+
       <hr>
-  
+
       <div id="create-section">
         <h2>Or Create a New Room</h2>
         <p>First, upload a video if you haven't already:</p>
         <form id="upload-form">
-          <!-- ... (формата за качване си остава същата) ... -->
+          <input type="text" name="title" placeholder="Video Title" required>
+          <input type="file" name="file" accept="video/*" required>
+          <button type="submit">Upload</button>
         </form>
-  
+
         <hr>
         <h3>Available Videos:</h3>
         <ul id="video-list">
