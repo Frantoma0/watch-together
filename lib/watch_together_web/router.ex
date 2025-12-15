@@ -59,6 +59,10 @@ defmodule WatchTogetherWeb.Router do
       get "/subtitles", SubtitleController, :index
       post "/subtitles", SubtitleController, :create
     end
+
+    # Room member management routes
+    get "/rooms/:room_id/members", RoomController, :list_members
+    delete "/rooms/:room_id/members/:user_id", RoomController, :kick_member
   end
 
 
