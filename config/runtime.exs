@@ -7,6 +7,16 @@ import Config
 # any compile-time configuration in here, as it won't be applied.
 # The block below contains prod specific runtime configuration.
 
+# Configure uploads directory based on environment
+uploads_base_dir =
+  if config_env() == :prod do
+    "/data/uploads"
+  else
+    Path.join(["priv", "static", "uploads"])
+  end
+
+config :watch_together, :uploads_dir, uploads_base_dir
+
 # ## Using releases
 #
 # If you use `mix release`, you need to explicitly enable the server

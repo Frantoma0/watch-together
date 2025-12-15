@@ -8,8 +8,13 @@ defmodule WatchTogether.Media do
   alias WatchTogether.Media.Subtitle
   alias WatchTogether.Workers.TranscodeWorker
 
-  @upload_dir Path.join(["priv", "static", "uploads"])
-  @subtitles_dir Path.join(["priv", "static", "uploads", "subtitles"])
+  defp uploads_dir do
+    Application.get_env(:watch_together, :uploads_dir, Path.join(["priv", "static", "uploads"]))
+  end
+
+  defp subtitles_dir do
+    Path.join([uploads_dir(), "subtitles"])
+  end
 
   def list_videos do
     Repo.all(Video)
@@ -137,7 +142,7 @@ defmodule WatchTogether.Media do
         unique_filename = "subtitle_#{System.unique_integer([:positive])}.vtt"
 
         # Create directory structure: subtitles/<video_id>/
-        video_subtitles_dir = Path.join(@subtitles_dir, to_string(video_id))
+        video_subtitles_dir = Path.join(subtitles_dir(), to_string(video_id))
         final_save_path = Path.join(video_subtitles_dir, unique_filename)
         public_path = "/uploads/subtitles/#{video_id}/#{unique_filename}"
 

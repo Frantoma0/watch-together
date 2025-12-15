@@ -9,8 +9,13 @@ defmodule WatchTogether.Workers.TranscodeWorker do
   alias WatchTogether.Media.Transcode
   require Logger
 
-  @upload_dir Path.join(["priv", "static", "uploads"])
-  @videos_dir Path.join([@upload_dir, "videos"])
+  defp uploads_dir do
+    Application.get_env(:watch_together, :uploads_dir, Path.join(["priv", "static", "uploads"]))
+  end
+
+  defp videos_dir do
+    Path.join([uploads_dir(), "videos"])
+  end
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"video_id" => video_id}}) do
@@ -33,11 +38,11 @@ defmodule WatchTogether.Workers.TranscodeWorker do
       |> Repo.insert()
 
     # Build video directory structure
-    video_dir = Path.join(@videos_dir, to_string(video_id))
+    video_dir = Path.join(videos_dir(), to_string(video_id))
     File.mkdir_p!(video_dir)
 
     # Get original video path
-    original_path = Path.join(@upload_dir, String.trim_leading(video.storage_path, "/uploads/"))
+    original_path = Path.join(uploads_dir(), String.trim_leading(video.storage_path, "/uploads/"))
 
     # Transcode to multiple quality levels
     case transcode_to_hls(original_path, video_dir, video_id) do
