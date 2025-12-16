@@ -43,6 +43,22 @@ export async function createVideo(formData) {
   return response.json();
 }
 
+export async function createVideoFromGoogleDrive(title, googleDriveUrl) {
+  const response = await fetch(`${API_BASE}/videos/from-google-drive`, {
+    method: 'POST',
+    headers: {
+      ...getHeaders(),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ title, google_drive_url: googleDriveUrl })
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || "Failed to add video from Google Drive");
+  }
+  return response.json();
+}
+
 export async function getSubtitles(videoId) {
   const response = await fetch(`${API_BASE}/videos/${videoId}/subtitles`);
   if (!response.ok) throw new Error("Failed to fetch subtitles");

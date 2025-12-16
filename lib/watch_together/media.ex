@@ -108,6 +108,31 @@ defmodule WatchTogether.Media do
     end
   end
 
+  @doc """
+  Creates a video entry from a Google Drive share link.
+  No file upload required - video stays on Google Drive.
+  """
+  def create_video_from_google_drive(uploader, google_drive_url, attrs) do
+    alias WatchTogether.Storage.GoogleDriveHelper
+
+    with {:ok, file_id} <- GoogleDriveHelper.extract_file_id(google_drive_url),
+         embed_url = GoogleDriveHelper.get_embed_url(file_id),
+         video_attrs =
+           attrs
+           |> Map.put("storage_type", "google_drive")
+           |> Map.put("google_drive_file_id", file_id)
+           |> Map.put("google_drive_url", embed_url)
+           |> Map.put("storage_path", embed_url)
+           |> Map.put("status", "ready")
+           |> Map.put("uploaded_by_id", uploader.id) do
+      %Video{}
+      |> Video.google_drive_changeset(video_attrs)
+      |> Repo.insert()
+    else
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   # ===================================
   # SUBTITLE FUNCTIONS
   # ===================================

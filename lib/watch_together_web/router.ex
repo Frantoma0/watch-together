@@ -52,6 +52,7 @@ defmodule WatchTogetherWeb.Router do
 
     # Protected video operations
     post "/videos", VideoController, :create
+    post "/videos/from-google-drive", VideoController, :create_from_google_drive
 
     resources "/videos", VideoController, only: [] do
       post "/room", RoomController, :create

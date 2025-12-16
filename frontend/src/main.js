@@ -293,6 +293,39 @@ uploadForm.addEventListener('submit', async (e) => {
     }
 });
 
+// Google Drive video addition
+const addGDriveBtn = document.getElementById('add-gdrive-btn');
+const gdriveTitle = document.getElementById('gdrive-title');
+const gdriveUrl = document.getElementById('gdrive-url');
+
+addGDriveBtn.addEventListener('click', async () => {
+    const title = gdriveTitle.value.trim();
+    const url = gdriveUrl.value.trim();
+
+    if (!title || !url) {
+        alert('Please fill in both title and Google Drive link');
+        return;
+    }
+
+    addGDriveBtn.disabled = true;
+    addGDriveBtn.textContent = 'Adding...';
+
+    try {
+        await api.createVideoFromGoogleDrive(title, url);
+        alert('Video added from Google Drive successfully! 🎉');
+        gdriveTitle.value = '';
+        gdriveUrl.value = '';
+        const videosResponse = await api.getVideos();
+        ui.updateVideoList(videosResponse.data);
+    } catch (error) {
+        alert(`Failed to add video: ${error.message}\n\nMake sure:\n1. The link is a valid Google Drive share link\n2. Sharing is set to "Anyone with the link"`);
+        console.error(error);
+    } finally {
+        addGDriveBtn.disabled = false;
+        addGDriveBtn.textContent = 'Add from Google Drive';
+    }
+});
+
 // ======================================================
 // 5. ROOM LOGIC
 // ======================================================

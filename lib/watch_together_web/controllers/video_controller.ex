@@ -48,4 +48,30 @@ defmodule WatchTogetherWeb.VideoController do
         |> json(%{error: error_message})
     end
   end
+
+  @doc """
+  Creates a video entry from a Google Drive share link.
+  No file upload - video stays on Google Drive.
+  """
+  def create_from_google_drive(conn, %{"title" => title, "google_drive_url" => google_drive_url}) do
+    current_user = conn.assigns.current_user
+    attrs = %{"title" => title}
+
+    case Media.create_video_from_google_drive(current_user, google_drive_url, attrs) do
+      {:ok, video} ->
+        conn
+        |> put_status(:created)
+        |> json(%{data: video, message: "Video added from Google Drive successfully!"})
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{errors: changeset})
+
+      {:error, error_message} when is_binary(error_message) ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: error_message})
+    end
+  end
 end
