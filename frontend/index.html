@@ -14,7 +14,6 @@
       <div class="container">
         <!-- Logo / Brand -->
         <div class="text-center mb-4">
-          <!-- If logo.png exists, it will show. Otherwise show text logo -->
           <img src="/logo.png" alt="WatchTogether" class="logo" id="logo-image" onerror="this.style.display='none'">
           <h1 class="logo-text" id="logo-text">WATCH TOGETHER</h1>
         </div>
@@ -25,7 +24,7 @@
           <form id="login-form">
             <input type="email" id="login-email" placeholder="Email address" required autocomplete="email">
             <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
-            <button type="submit">Sign In</button>
+            <button type="submit" class="button-large">Sign In</button>
             <p class="mt-3">
               New to WatchTogether? <a href="#" id="show-register">Sign up now</a>
             </p>
@@ -38,7 +37,7 @@
           <form id="register-form">
             <input type="email" id="register-email" placeholder="Email address" required autocomplete="email">
             <input type="password" id="register-password" placeholder="Password (min 6 characters)" required autocomplete="new-password">
-            <button type="submit">Sign Up</button>
+            <button type="submit" class="button-large">Sign Up</button>
             <p class="mt-3">
               Already have an account? <a href="#" id="show-login">Sign in</a>
             </p>
@@ -48,7 +47,7 @@
     </div>
 
     <!-- ====================================================== -->
-    <!-- HOME SCREEN: VIDEO LIBRARY -->
+    <!-- HOME SCREEN: ICON-BASED DASHBOARD -->
     <!-- ====================================================== -->
     <div id="home-screen" class="screen" style="display: none;">
       <div class="container">
@@ -64,48 +63,71 @@
           </div>
         </div>
 
-        <!-- Join Room Section -->
-        <div id="join-section" class="card">
-          <h2>Join a Room</h2>
-          <p>Enter a room code to join an existing watch party</p>
-          <div class="form-inline mt-3">
-            <input type="text" id="room-code-input" placeholder="Enter room code" style="max-width: 300px;">
-            <button id="join-room-btn">Join Room</button>
+        <!-- Icon-Based Action Grid -->
+        <div class="home-grid">
+          <!-- Join Room Card -->
+          <div class="action-card" id="join-card">
+            <div class="action-card-icon">
+              🚪
+            </div>
+            <div class="action-card-content">
+              <h3>Join a Room</h3>
+              <p>Enter a room code to join an existing watch party</p>
+
+              <div class="action-card-expanded">
+                <div style="text-align: left;">
+                  <input type="text" id="room-code-input" placeholder="Enter room code" style="margin-bottom: 0.5rem;">
+                  <button id="join-room-btn" class="button-large" style="width: 100%;">Join Now</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Video Card -->
+          <div class="action-card" id="upload-card">
+            <div class="action-card-icon secondary">
+              📤
+            </div>
+            <div class="action-card-content">
+              <h3>Upload Video</h3>
+              <p>Upload a video from your device to create a room</p>
+
+              <div class="action-card-expanded">
+                <form id="upload-form" style="text-align: left;">
+                  <input type="text" name="title" placeholder="Video Title" required>
+                  <input type="file" name="file" accept="video/*" required>
+                  <button type="submit" class="button-large" style="width: 100%;">Upload</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Drive Card -->
+          <div class="action-card" id="gdrive-card">
+            <div class="action-card-icon tertiary">
+              ☁️
+            </div>
+            <div class="action-card-content">
+              <h3>Google Drive</h3>
+              <p>Add a video from your Google Drive</p>
+
+              <div class="action-card-expanded">
+                <div style="text-align: left;">
+                  <input type="text" id="gdrive-title" placeholder="Video Title" required>
+                  <input type="text" id="gdrive-url" placeholder="Google Drive Share Link" required>
+                  <button id="add-gdrive-btn" class="button-large" style="width: 100%;">Add Video</button>
+                  <p class="form-hint" style="margin-top: 0.75rem;">
+                    💡 Right-click video → Get link → "Anyone with the link"
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <hr class="section-divider">
-
-        <!-- Upload Video Section -->
-        <div id="create-section">
-          <h2>Upload & Watch</h2>
-          <p class="mb-3">Upload a video or add from Google Drive to create a new room</p>
-
-          <!-- Local Upload -->
-          <div class="card">
-            <h3>Upload from Device</h3>
-            <form id="upload-form" class="form-inline">
-              <input type="text" name="title" placeholder="Video Title" required>
-              <input type="file" name="file" accept="video/*" required>
-              <button type="submit">Upload Video</button>
-            </form>
-          </div>
-
-          <!-- Google Drive Upload -->
-          <div class="card">
-            <h3>Add from Google Drive</h3>
-            <div id="google-drive-form" class="form-inline">
-              <input type="text" id="gdrive-title" placeholder="Video Title" required>
-              <input type="text" id="gdrive-url" placeholder="Google Drive Share Link" required style="min-width: 300px;">
-              <button id="add-gdrive-btn">Add Video</button>
-            </div>
-            <p class="form-hint mt-2">
-              💡 Right-click your video in Google Drive → Get link → Set to "Anyone with the link" → Paste here
-            </p>
-          </div>
-
-          <!-- Video Library -->
-          <h2 class="mt-4">Your Videos</h2>
+        <!-- Your Videos Section (Initially Hidden) -->
+        <div id="videos-section" style="margin-top: 4rem;">
+          <h2 class="text-center">Your Videos</h2>
           <ul id="video-list" class="video-grid">
             <!-- Videos will be populated here by JavaScript -->
           </ul>
@@ -153,5 +175,25 @@
     </div>
 
     <script type="module" src="/src/main.js"></script>
+    <script>
+      // Toggle expandable action cards on click
+      document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.action-card');
+        cards.forEach(card => {
+          card.addEventListener('click', (e) => {
+            // Don't toggle if clicking inside the expanded content
+            if (e.target.closest('.action-card-expanded')) return;
+
+            // Close other cards
+            cards.forEach(c => {
+              if (c !== card) c.classList.remove('expanded');
+            });
+
+            // Toggle this card
+            card.classList.toggle('expanded');
+          });
+        });
+      });
+    </script>
   </body>
 </html>
