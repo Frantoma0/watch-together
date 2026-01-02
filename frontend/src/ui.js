@@ -79,7 +79,7 @@ export function displayShareLink(roomId, video) {
     // Добавяме и инфо за видеото, за да може "гостът" да го зареди
     url.searchParams.set('videoTitle', video.title);
     url.searchParams.set('videoPath', video.storage_path);
-    
+
     shareLinkContainer.innerHTML = `<b>Share this link:</b> <input type="text" value="${url.href}" readonly size="70">`;
 }
 
