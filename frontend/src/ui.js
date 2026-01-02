@@ -16,7 +16,7 @@ export function showHomeScreen() {
   homeScreen.style.display = 'block';
 }
 
-export async function showWatchScreen({ id, title, storage_path, manifest_path, status }) {
+export async function showWatchScreen({ id, title, storage_path, manifest_path, status, storage_type, google_drive_url }) {
   homeScreen.style.display = 'none';
   watchScreen.style.display = 'block';
   roomTitle.innerText = `Now Watching: ${title}`;
@@ -27,12 +27,18 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
 
   // Determine which video source to use
   let videoUrl;
-  if (status === 'ready' && manifest_path) {
+
+  // Check if it's a Google Drive video
+  if (storage_type === 'google_drive' && google_drive_url) {
+    // Use Google Drive URL directly (no localhost prefix!)
+    videoUrl = google_drive_url;
+    console.log('Using Google Drive video:', videoUrl);
+  } else if (status === 'ready' && manifest_path) {
     // Use HLS manifest if transcoding is complete
     videoUrl = `http://localhost:4000${manifest_path}`;
     console.log('Using HLS stream:', videoUrl);
   } else {
-    // Fall back to original video
+    // Fall back to original video (local upload)
     videoUrl = `http://localhost:4000${storage_path}`;
     console.log('Using original video:', videoUrl);
     if (status === 'transcoding') {
