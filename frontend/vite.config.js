@@ -4,17 +4,17 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   server: {
-    // Тази настройка позволява на Vite да бъде достъпен в мрежата
-    host: true,
+    host: '0.0.0.0', // Listen on all network interfaces
     port: 5173,
-    // Allow Cloudflare Tunnel and other external hosts
-    allowedHosts: 'all',
+    strictPort: true,
+    hmr: {
+      clientPort: 5173,
+      protocol: 'ws',
+      host: 'localhost'
+    },
     proxy: {
-      // Всички заявки, които започват с /api, ще бъдат препратени
       '/api': {
-        // Към твоя Phoenix сървър
         target: 'http://localhost:4000',
-        // Тези две опции са важни за правилната работа на проксито
         changeOrigin: true,
         secure: false,
       }
