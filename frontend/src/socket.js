@@ -23,8 +23,16 @@ export function connectToChannel(roomId, onJoinCallback) {
     currentSocket.disconnect();
   }
 
+  // Create WebSocket URL dynamically based on current page location
+  // This works through Cloudflare Tunnel and locally
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const host = window.location.host; // includes port if present
+  const socketUrl = `${protocol}//${host}/socket`;
+
+  console.log('Connecting to WebSocket:', socketUrl);
+
   // Създаваме сокет връзка към Phoenix сървъра
-  currentSocket = new Socket("ws://localhost:4000/socket", { params: { userToken: "123" } });
+  currentSocket = new Socket(socketUrl, { params: { userToken: "123" } });
   currentSocket.connect();
 
   // Създаваме канал за конкретната стая, passing user_id
