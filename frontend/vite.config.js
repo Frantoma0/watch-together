@@ -5,8 +5,10 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   server: {
     // Тази настройка позволява на Vite да бъде достъпен в мрежата
-    host: true, 
+    host: true,
     port: 5173,
+    // Allow Cloudflare Tunnel and other external hosts
+    allowedHosts: 'all',
     proxy: {
       // Всички заявки, които започват с /api, ще бъдат препратени
       '/api': {
