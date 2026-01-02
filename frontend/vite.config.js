@@ -4,11 +4,10 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   server: {
+    allowedHosts: true, // <--- This fixes the error by allowing ANY Cloudflare URL
     host: '0.0.0.0',
     port: 5173,
     strictPort: true,
-    // Disable host check to allow Cloudflare Tunnel
-    allowedHosts: [],
     hmr: {
       clientPort: 5173,
       protocol: 'ws',
