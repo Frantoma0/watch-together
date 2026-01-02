@@ -28,11 +28,12 @@ defmodule WatchTogether.Media do
   def create_video_with_upload(uploader, %Plug.Upload{} = upload, attrs) do
     ext = Path.extname(upload.filename || "")
     unique_filename = "video_#{System.unique_integer([:positive])}#{ext}"
-    save_path = Path.join(@upload_dir, unique_filename)
+    upload_dir = uploads_dir()
+    save_path = Path.join(upload_dir, unique_filename)
     public_path = "/uploads/#{unique_filename}"
 
     # Ensure upload directory exists
-    case File.mkdir_p(@upload_dir) do
+    case File.mkdir_p(upload_dir) do
       :ok -> :ok
       {:error, reason} -> {:error, "Failed to create upload dir: #{inspect(reason)}"}
     end
