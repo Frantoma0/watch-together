@@ -4,9 +4,11 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   server: {
-    host: '0.0.0.0', // Listen on all network interfaces
+    host: '0.0.0.0',
     port: 5173,
     strictPort: true,
+    // Disable host check to allow Cloudflare Tunnel
+    allowedHosts: [],
     hmr: {
       clientPort: 5173,
       protocol: 'ws',
