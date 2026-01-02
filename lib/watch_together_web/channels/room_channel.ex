@@ -39,34 +39,22 @@ defmodule WatchTogetherWeb.RoomChannel do
     {:noreply, socket}
   end
 
-  # Обработва събитие "play", изпратено от хоста
+  # Обработва събитие "play" - всеки участник може да контролира възпроизвеждането
   def handle_in("play", payload, socket) do
-    if socket.assigns[:is_host] do
-      broadcast_from!(socket, "play", payload)
-      {:noreply, socket}
-    else
-      {:reply, {:error, %{reason: "Only the host can control playback"}}, socket}
-    end
+    broadcast_from!(socket, "play", payload)
+    {:noreply, socket}
   end
 
-  # Обработва събитие "pause"
+  # Обработва събитие "pause" - всеки участник може да контролира възпроизвеждането
   def handle_in("pause", payload, socket) do
-    if socket.assigns[:is_host] do
-      broadcast_from!(socket, "pause", payload)
-      {:noreply, socket}
-    else
-      {:reply, {:error, %{reason: "Only the host can control playback"}}, socket}
-    end
+    broadcast_from!(socket, "pause", payload)
+    {:noreply, socket}
   end
 
-  # Обработва събитие "seek"
+  # Обработва събитие "seek" - всеки участник може да контролира възпроизвеждането
   def handle_in("seek", payload, socket) do
-    if socket.assigns[:is_host] do
-      broadcast_from!(socket, "seek", payload)
-      {:noreply, socket}
-    else
-      {:reply, {:error, %{reason: "Only the host can control playback"}}, socket}
-    end
+    broadcast_from!(socket, "seek", payload)
+    {:noreply, socket}
   end
 
   # Handle kick event - only host can kick users
