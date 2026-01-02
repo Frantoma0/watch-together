@@ -80,14 +80,23 @@ export function displayShareLink(roomId, video) {
     url.searchParams.set('videoTitle', video.title);
     url.searchParams.set('videoPath', video.storage_path);
 
-    shareLinkContainer.innerHTML = `<b>Share this link:</b> <input type="text" value="${url.href}" readonly size="70">`;
+    shareLinkContainer.innerHTML = `
+        <strong>Share this room</strong>
+        <input type="text" class="share-input" value="${url.href}" readonly onclick="this.select()">
+    `;
 }
 
 export function updateVideoList(videos) {
   videoList.innerHTML = '';
+
+  if (videos.length === 0) {
+    videoList.innerHTML = '<li class="text-center" style="grid-column: 1/-1; padding: 3rem;"><p>No videos yet. Upload one to get started!</p></li>';
+    return;
+  }
+
   videos.forEach(video => {
     const li = document.createElement('li');
-    li.style.marginBottom = '15px';
+    li.className = 'video-card';
 
     const createButton = document.createElement('button');
     createButton.innerText = 'Create Room';
@@ -96,12 +105,25 @@ export function updateVideoList(videos) {
     const subtitleButton = document.createElement('button');
     subtitleButton.innerText = 'Add Subtitle';
     subtitleButton.dataset.videoId = video.id;
-    subtitleButton.className = 'add-subtitle-btn';
-    subtitleButton.style.marginLeft = '10px';
+    subtitleButton.className = 'button-secondary';
 
-    li.innerHTML = `<strong>${video.title}</strong> (Status: ${video.status}) `;
-    li.appendChild(createButton);
-    li.appendChild(subtitleButton);
+    // Create card HTML
+    li.innerHTML = `
+      <div class="video-thumbnail">
+        <!-- Gradient background placeholder -->
+      </div>
+      <div class="video-info">
+        <div class="video-title">${video.title}</div>
+        <div class="video-status">Status: ${video.status}</div>
+        <div class="video-actions"></div>
+      </div>
+    `;
+
+    // Add buttons to actions container
+    const actionsContainer = li.querySelector('.video-actions');
+    actionsContainer.appendChild(createButton);
+    actionsContainer.appendChild(subtitleButton);
+
     videoList.appendChild(li);
   });
 }
@@ -112,35 +134,38 @@ export function updateParticipantList(members, isHost, currentUserId, kickCallba
   participantsList.innerHTML = '';
 
   if (members.length === 0) {
-    participantsList.innerHTML = '<li>No participants yet</li>';
+    participantsList.innerHTML = '<li class="participant-item text-center">No participants yet</li>';
     return;
   }
 
   members.forEach(member => {
     const li = document.createElement('li');
-    li.style.marginBottom = '10px';
+    li.className = 'participant-item';
 
-    let displayText = member.email;
+    let displayName = member.email;
 
     // Mark current user
     if (member.user_id === currentUserId) {
-      displayText += ' (You)';
+      displayName += ' (You)';
     }
+
+    // Create name with badges
+    let nameHTML = `<span class="participant-name">${displayName}`;
 
     // Add host badge
     if (member.role === 'host') {
-      displayText += ' 👑';
+      nameHTML += ' <span class="host-badge">HOST</span>';
     }
 
-    li.innerHTML = `<span>${displayText}</span>`;
+    nameHTML += '</span>';
+
+    li.innerHTML = nameHTML;
 
     // Add kick button if current user is host and this is not the current user
     if (isHost && member.user_id !== currentUserId) {
       const kickBtn = document.createElement('button');
       kickBtn.innerText = 'Kick';
-      kickBtn.style.marginLeft = '10px';
-      kickBtn.style.backgroundColor = '#ff4444';
-      kickBtn.style.color = 'white';
+      kickBtn.className = 'kick-button';
       kickBtn.onclick = () => {
         if (confirm(`Are you sure you want to kick ${member.email}?`)) {
           kickCallback(member.user_id);

@@ -1,0 +1,27 @@
+==========================================================
+LOGO PLACEMENT INSTRUCTIONS
+==========================================================
+
+To add your custom logo to the WatchTogether application:
+
+1. Place your logo file in this directory:
+   /frontend/public/logo.png
+
+2. The logo should be:
+   - PNG format (recommended for transparency)
+   - Approximately 200-400px wide
+   - High resolution for crisp display
+   - Transparent background (optional but recommended)
+
+3. The application will automatically:
+   - Display your logo in the header on all screens
+   - Fall back to the gradient text logo if logo.png is not found
+   - Scale the logo to 48px height while maintaining aspect ratio
+
+4. After adding the logo:
+   - Restart the Vite dev server (Ctrl+C and run 'npm run dev' again)
+   - Hard refresh your browser (Ctrl+Shift+R)
+
+Note: If you don't add a logo.png file, the app will display
+"WATCH TOGETHER" in a beautiful gradient text instead.
+==========================================================
