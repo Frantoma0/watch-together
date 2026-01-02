@@ -34,12 +34,12 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
     videoUrl = google_drive_url;
     console.log('Using Google Drive video:', videoUrl);
   } else if (status === 'ready' && manifest_path) {
-    // Use HLS manifest if transcoding is complete
-    videoUrl = `http://localhost:4000${manifest_path}`;
+    // Use HLS manifest - relative URL works through Vite proxy for all users!
+    videoUrl = manifest_path;
     console.log('Using HLS stream:', videoUrl);
   } else {
-    // Fall back to original video (local upload)
-    videoUrl = `http://localhost:4000${storage_path}`;
+    // Fall back to original video - relative URL works through Vite proxy!
+    videoUrl = storage_path;
     console.log('Using original video:', videoUrl);
     if (status === 'transcoding') {
       console.warn('Video is still transcoding, using original');
@@ -59,7 +59,7 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
       track.kind = 'subtitles';
       track.label = subtitle.label;
       track.srclang = subtitle.language;
-      track.src = `http://localhost:4000${subtitle.storage_path}`;
+      track.src = subtitle.storage_path; // Relative URL - works through Vite proxy!
 
       // Set first subtitle as default
       if (index === 0) {
