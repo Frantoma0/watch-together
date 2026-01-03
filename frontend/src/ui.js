@@ -21,19 +21,35 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
   watchScreen.style.display = 'block';
   roomTitle.innerText = `Now Watching: ${title}`;
 
-  // Clear existing subtitle tracks
-  const existingTracks = player.querySelectorAll('track');
-  existingTracks.forEach(track => track.remove());
+  // Get player elements
+  const videoPlayer = document.getElementById('player');
+  const gdrivePlayer = document.getElementById('gdrive-player');
+  const gdriveNotice = document.getElementById('gdrive-notice');
 
-  // Determine which video source to use
-  let videoUrl;
+  // Clear existing subtitle tracks
+  const existingTracks = videoPlayer.querySelectorAll('track');
+  existingTracks.forEach(track => track.remove());
 
   // Check if it's a Google Drive video
   if (storage_type === 'google_drive' && google_drive_url) {
-    // Use Google Drive URL directly (no localhost prefix!)
-    videoUrl = google_drive_url;
-    console.log('Using Google Drive video:', videoUrl);
-  } else if (status === 'ready' && manifest_path) {
+    // Show Google Drive iframe, hide video element
+    videoPlayer.style.display = 'none';
+    gdrivePlayer.style.display = 'block';
+    gdriveNotice.style.display = 'block';
+    gdrivePlayer.src = google_drive_url;
+    console.log('Using Google Drive video in iframe:', google_drive_url);
+    return; // Skip subtitle loading and player initialization
+  } else {
+    // Show video element, hide Google Drive iframe
+    videoPlayer.style.display = 'block';
+    gdrivePlayer.style.display = 'none';
+    gdriveNotice.style.display = 'none';
+    gdrivePlayer.src = '';
+  }
+
+  // Determine which video source to use for local/HLS videos
+  let videoUrl;
+  if (status === 'ready' && manifest_path) {
     // Use HLS manifest - relative URL works through Vite proxy for all users!
     videoUrl = manifest_path;
     console.log('Using HLS stream:', videoUrl);
@@ -107,10 +123,13 @@ export function updateVideoList(videos) {
     subtitleButton.dataset.videoId = video.id;
     subtitleButton.className = 'button-secondary';
 
-    // Create thumbnail HTML with fallback to gradient
-    const thumbnailHTML = video.thumbnail_path
-      ? `<img src="${video.thumbnail_path}" alt="${video.title}" class="video-thumbnail-img" onerror="this.style.display='none'; this.parentElement.classList.add('no-thumbnail');">`
-      : '';
+    // Create thumbnail HTML with fallback to gradient or Google Drive icon
+    let thumbnailHTML = '';
+    if (video.thumbnail_path) {
+      thumbnailHTML = `<img src="${video.thumbnail_path}" alt="${video.title}" class="video-thumbnail-img" onerror="this.style.display='none'; this.parentElement.classList.add('no-thumbnail');">`;
+    } else if (video.storage_type === 'google_drive') {
+      thumbnailHTML = `<div class="gdrive-thumbnail-placeholder">☁️<br><span style="font-size: 0.8rem;">Google Drive</span></div>`;
+    }
 
     // Create delete button
     const deleteButton = document.createElement('button');

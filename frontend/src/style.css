@@ -646,6 +646,20 @@ form {
   opacity: 0.15;
 }
 
+/* Google Drive thumbnail placeholder */
+.gdrive-thumbnail-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--cool-cyan);
+  z-index: 1;
+  position: relative;
+}
+
 /* Delete button - small trash icon in corner */
 .delete-video-btn {
   position: absolute;
@@ -740,6 +754,26 @@ form {
   background-color: #000;
   box-shadow: var(--shadow-lg);
   display: block;
+}
+
+/* Google Drive Player */
+#gdrive-player {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 12px;
+  background-color: #000;
+  box-shadow: var(--shadow-lg);
+}
+
+.gdrive-notice {
+  background: rgba(255, 165, 0, 0.15);
+  border: 1px solid rgba(255, 165, 0, 0.4);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  color: #FFA500;
+  text-align: center;
+  font-size: 0.9rem;
 }
 
 /* ========================================
