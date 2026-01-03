@@ -322,9 +322,10 @@ addGDriveBtn.addEventListener('click', async () => {
 // ======================================================
 
 videoList.addEventListener('click', async (e) => {
-    if (e.target.tagName === 'BUTTON' && e.target.dataset.videoId) {
-        const button = e.target;
+    // Find the button element (could be clicked on SVG/icon inside button)
+    const button = e.target.closest('button');
 
+    if (button && button.dataset.videoId) {
         // Check if it's the delete button
         if (button.className === 'delete-video-btn') {
             const videoId = button.dataset.videoId;
