@@ -272,15 +272,49 @@ function detectLanguageFromFilename(filename) {
 uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(uploadForm);
+
+    // Get progress elements
+    const progressContainer = document.getElementById('upload-progress-container');
+    const progressBar = document.getElementById('upload-progress-bar');
+    const progressText = document.getElementById('upload-progress-text');
+    const submitButton = uploadForm.querySelector('button[type="submit"]');
+
+    // Show progress bar and disable submit button
+    progressContainer.style.display = 'block';
+    submitButton.disabled = true;
+    submitButton.textContent = 'Uploading...';
+
     try {
-        await api.createVideo(formData);
-        alert('Upload successful!');
-        uploadForm.reset();
+        await api.createVideo(formData, (percent) => {
+            // Update progress bar
+            progressBar.style.width = percent + '%';
+            progressText.textContent = Math.round(percent) + '%';
+        });
+
+        // Upload complete
+        progressText.textContent = 'Upload successful!';
+        setTimeout(() => {
+            alert('Upload successful!');
+            uploadForm.reset();
+            progressContainer.style.display = 'none';
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+            submitButton.disabled = false;
+            submitButton.textContent = 'Upload';
+        }, 1000);
+
         const videosResponse = await api.getVideos();
         ui.updateVideoList(videosResponse.data);
     } catch (error) {
         alert('Upload failed. See console for details.');
         console.error(error);
+
+        // Reset progress bar on error
+        progressContainer.style.display = 'none';
+        progressBar.style.width = '0%';
+        progressText.textContent = '0%';
+        submitButton.disabled = false;
+        submitButton.textContent = 'Upload';
     }
 });
 
@@ -298,8 +332,16 @@ addGDriveBtn.addEventListener('click', async () => {
         return;
     }
 
+    // Get progress elements
+    const progressContainer = document.getElementById('gdrive-progress-container');
+    const progressBar = document.getElementById('gdrive-progress-bar');
+
     addGDriveBtn.disabled = true;
     addGDriveBtn.textContent = 'Adding...';
+
+    // Show progress bar with animation
+    progressContainer.style.display = 'block';
+    progressBar.style.width = '100%';
 
     try {
         await api.createVideoFromGoogleDrive(title, url);
@@ -312,8 +354,11 @@ addGDriveBtn.addEventListener('click', async () => {
         alert(`Failed to add video: ${error.message}\n\nMake sure:\n1. The link is a valid Google Drive share link\n2. Sharing is set to "Anyone with the link"`);
         console.error(error);
     } finally {
+        // Hide progress bar
+        progressContainer.style.display = 'none';
+        progressBar.style.width = '0%';
         addGDriveBtn.disabled = false;
-        addGDriveBtn.textContent = 'Add from Google Drive';
+        addGDriveBtn.textContent = 'Add Video';
     }
 });
 

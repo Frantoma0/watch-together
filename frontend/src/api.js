@@ -33,14 +33,50 @@ export async function getRoom(roomId) {
   return response.json();
 }
 
-export async function createVideo(formData) {
-  const response = await fetch(`${API_BASE}/videos`, {
-    method: 'POST',
-    headers: getHeaders(),
-    body: formData
+export async function createVideo(formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+
+    // Track upload progress
+    if (onProgress) {
+      xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+          const percentComplete = (e.loaded / e.total) * 100;
+          onProgress(percentComplete);
+        }
+      });
+    }
+
+    // Handle completion
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const response = JSON.parse(xhr.responseText);
+          resolve(response);
+        } catch (e) {
+          reject(new Error("Failed to parse response"));
+        }
+      } else {
+        reject(new Error("Failed to upload video"));
+      }
+    });
+
+    // Handle errors
+    xhr.addEventListener('error', () => {
+      reject(new Error("Network error during upload"));
+    });
+
+    // Setup and send request
+    xhr.open('POST', `${API_BASE}/videos`);
+
+    // Add auth headers
+    const headers = getHeaders();
+    Object.keys(headers).forEach(key => {
+      xhr.setRequestHeader(key, headers[key]);
+    });
+
+    xhr.send(formData);
   });
-  if (!response.ok) throw new Error("Failed to upload video");
-  return response.json();
 }
 
 export async function createVideoFromGoogleDrive(title, googleDriveUrl) {

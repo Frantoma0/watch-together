@@ -97,6 +97,14 @@
                   <input type="text" name="title" placeholder="Video Title" required>
                   <input type="file" name="file" accept="video/*" required>
                   <button type="submit" class="button-large" style="width: 100%;">Upload</button>
+
+                  <!-- Upload Progress Bar -->
+                  <div id="upload-progress-container" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                      <div id="upload-progress-bar" class="progress-bar-fill"></div>
+                    </div>
+                    <div id="upload-progress-text" class="progress-text">0%</div>
+                  </div>
                 </form>
               </div>
             </div>
@@ -116,6 +124,15 @@
                   <input type="text" id="gdrive-title" placeholder="Video Title" required>
                   <input type="text" id="gdrive-url" placeholder="Google Drive Share Link" required>
                   <button id="add-gdrive-btn" class="button-large" style="width: 100%;">Add Video</button>
+
+                  <!-- Google Drive Progress -->
+                  <div id="gdrive-progress-container" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                      <div id="gdrive-progress-bar" class="progress-bar-fill gdrive-progress-animation"></div>
+                    </div>
+                    <div id="gdrive-progress-text" class="progress-text">Adding video...</div>
+                  </div>
+
                   <p class="form-hint" style="margin-top: 0.75rem;">
                     💡 Right-click video → Get link → "Anyone with the link"
                   </p>
