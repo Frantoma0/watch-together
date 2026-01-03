@@ -382,7 +382,7 @@ videoList.addEventListener('click', async (e) => {
 
     if (button && button.dataset.videoId) {
         // Check if it's the delete button
-        if (button.className === 'delete-video-btn') {
+        if (button.classList.contains('delete-video-btn')) {
             const videoId = button.dataset.videoId;
             const videoTitle = button.dataset.videoTitle;
 
@@ -402,7 +402,7 @@ videoList.addEventListener('click', async (e) => {
         }
 
         // Check if it's the subtitle button
-        if (button.className === 'add-subtitle-btn') {
+        if (button.classList.contains('add-subtitle-btn')) {
             const videoId = button.dataset.videoId;
             handleSubtitleUpload(videoId);
             return;
