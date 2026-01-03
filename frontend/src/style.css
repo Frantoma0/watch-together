@@ -566,6 +566,20 @@ form {
   opacity: 0.15;
 }
 
+/* Thumbnail image styling */
+.video-thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+/* Show gradient only when no thumbnail */
+.video-thumbnail.no-thumbnail::before {
+  opacity: 0.15;
+}
+
 .video-info {
   padding: 1.25rem;
 }

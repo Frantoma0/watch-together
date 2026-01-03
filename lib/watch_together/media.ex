@@ -16,6 +16,10 @@ defmodule WatchTogether.Media do
     Path.join([uploads_dir(), "subtitles"])
   end
 
+  defp thumbnails_dir do
+    Path.join([uploads_dir(), "thumbnails"])
+  end
+
   def list_videos do
     Repo.all(Video)
   end
@@ -67,11 +71,28 @@ defmodule WatchTogether.Media do
           end
         end)
         |> Ecto.Multi.insert(:video, Video.changeset(%Video{}, video_attrs))
+        |> Ecto.Multi.run(:generate_thumbnail, fn _, %{video: video} ->
+          # Generate thumbnail from the saved video file
+          case generate_thumbnail(save_path, video.id) do
+            {:ok, thumbnail_path} ->
+              # Update video with thumbnail path
+              video
+              |> Ecto.Changeset.change(%{thumbnail_path: thumbnail_path})
+              |> Repo.update()
+
+            {:error, _reason} ->
+              # Thumbnail generation failed, but don't fail the whole transaction
+              # Just log it and continue without thumbnail
+              IO.puts("Warning: Thumbnail generation failed for video #{video.id}")
+              {:ok, video}
+          end
+        end)
         |> Repo.transaction()
         |> case do
-          {:ok, %{video: video}} -> {:ok, video}
+          {:ok, %{generate_thumbnail: video}} -> {:ok, video}
           {:error, :copy_file, error_reason, _} -> {:error, error_reason}
           {:error, :video, changeset, _} -> {:error, changeset}
+          {:error, :generate_thumbnail, error_reason, _} -> {:error, error_reason}
         end
       end
     end
@@ -240,6 +261,50 @@ defmodule WatchTogether.Media do
         :ok
       {output, _exit_code} ->
         {:error, "FFmpeg conversion failed: #{output}"}
+    end
+  rescue
+    e in ErlangError ->
+      {:error, "FFmpeg not found. Please install FFmpeg: #{inspect(e)}"}
+  end
+
+  @doc """
+  Generates a thumbnail from a video file at the 2-second mark.
+  Returns {:ok, thumbnail_public_path} or {:error, reason}.
+  """
+  def generate_thumbnail(video_path, video_id) do
+    # Create unique filename for thumbnail
+    unique_filename = "thumb_#{System.unique_integer([:positive])}.jpg"
+    thumbnail_dir = thumbnails_dir()
+    thumbnail_path = Path.join(thumbnail_dir, unique_filename)
+    public_path = "/uploads/thumbnails/#{unique_filename}"
+
+    # Ensure thumbnail directory exists
+    case File.mkdir_p(thumbnail_dir) do
+      :ok -> :ok
+      {:error, reason} -> {:error, "Failed to create thumbnails dir: #{inspect(reason)}"}
+    end
+
+    # Use FFmpeg to extract frame at 2 seconds (or 10% of video duration)
+    # -ss 2: seek to 2 seconds
+    # -i: input file
+    # -vframes 1: extract 1 frame
+    # -q:v 2: high quality (1-31, lower is better)
+    # -vf scale=320:-1: scale to 320px width, maintain aspect ratio
+    args = [
+      "-ss", "2",
+      "-i", video_path,
+      "-vframes", "1",
+      "-q:v", "2",
+      "-vf", "scale=320:-1",
+      "-y",  # Overwrite output file if exists
+      thumbnail_path
+    ]
+
+    case System.cmd("ffmpeg", args, stderr_to_stdout: true) do
+      {_output, 0} ->
+        {:ok, public_path}
+      {output, _exit_code} ->
+        {:error, "FFmpeg thumbnail generation failed: #{output}"}
     end
   rescue
     e in ErlangError ->

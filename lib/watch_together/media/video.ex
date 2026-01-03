@@ -1,7 +1,7 @@
 defmodule WatchTogether.Media.Video do
   use Ecto.Schema
   import Ecto.Changeset
-  @derive {Jason.Encoder, only: [:id, :title, :status, :storage_type, :storage_path, :manifest_path, :google_drive_file_id, :google_drive_url, :duration_seconds, :inserted_at]}
+  @derive {Jason.Encoder, only: [:id, :title, :status, :storage_type, :storage_path, :manifest_path, :thumbnail_path, :google_drive_file_id, :google_drive_url, :duration_seconds, :inserted_at]}
 
   alias WatchTogether.Accounts.User
   alias WatchTogether.Media.Subtitle

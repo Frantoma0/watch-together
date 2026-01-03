@@ -107,10 +107,15 @@ export function updateVideoList(videos) {
     subtitleButton.dataset.videoId = video.id;
     subtitleButton.className = 'button-secondary';
 
+    // Create thumbnail HTML with fallback to gradient
+    const thumbnailHTML = video.thumbnail_path
+      ? `<img src="${video.thumbnail_path}" alt="${video.title}" class="video-thumbnail-img" onerror="this.style.display='none'; this.parentElement.classList.add('no-thumbnail');">`
+      : '';
+
     // Create card HTML
     li.innerHTML = `
-      <div class="video-thumbnail">
-        <!-- Gradient background placeholder -->
+      <div class="video-thumbnail ${video.thumbnail_path ? '' : 'no-thumbnail'}">
+        ${thumbnailHTML}
       </div>
       <div class="video-info">
         <div class="video-title">${video.title}</div>
