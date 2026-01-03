@@ -84,12 +84,20 @@ logoutBtn.addEventListener('click', async () => {
 });
 
 function showAuthScreen() {
-  authScreen.style.display = 'block';
+  // Hide all other screens
   homeScreen.style.display = 'none';
+  watchScreen.style.display = 'none';
+
+  // Show auth screen
+  authScreen.style.display = 'block';
 }
 
 async function showHomeScreenAuthenticated() {
+  // Hide all other screens
   authScreen.style.display = 'none';
+  watchScreen.style.display = 'none';
+
+  // Show home screen
   homeScreen.style.display = 'block';
 
   const user = auth.getUser();
