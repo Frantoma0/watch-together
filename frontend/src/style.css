@@ -333,23 +333,39 @@ input[type="file"]:hover {
   overflow: hidden;
 }
 
+/* Mouse-tracking light effect */
 .action-card::before {
   content: '';
   position: absolute;
-  top: -50%;
-  right: -50%;
-  width: 200px;
-  height: 200px;
-  background: radial-gradient(circle, rgba(65, 105, 225, 0.1) 0%, transparent 70%);
+  width: 300px;
+  height: 300px;
   border-radius: 50%;
-  transition: all 0.5s ease;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  /* Position will be set via JavaScript */
+  left: var(--mouse-x, 50%);
+  top: var(--mouse-y, 50%);
+  transform: translate(-50%, -50%);
+}
+
+/* Default gradient (purple-blue for Join) */
+.action-card::before {
+  background: radial-gradient(circle, rgba(139, 0, 139, 0.25) 0%, rgba(65, 105, 225, 0.15) 40%, transparent 70%);
+}
+
+/* Red-purple gradient for Upload card */
+.action-card:nth-child(2)::before {
+  background: radial-gradient(circle, rgba(205, 92, 92, 0.25) 0%, rgba(139, 0, 139, 0.15) 40%, transparent 70%);
+}
+
+/* Blue-cyan gradient for Google Drive card */
+.action-card:nth-child(3)::before {
+  background: radial-gradient(circle, rgba(65, 105, 225, 0.25) 0%, rgba(0, 206, 209, 0.15) 40%, transparent 70%);
 }
 
 .action-card:hover::before {
-  top: -30%;
-  right: -30%;
-  width: 250px;
-  height: 250px;
+  opacity: 1;
 }
 
 .action-card:hover {

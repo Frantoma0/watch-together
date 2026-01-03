@@ -179,7 +179,20 @@
       // Toggle expandable action cards on click
       document.addEventListener('DOMContentLoaded', () => {
         const cards = document.querySelectorAll('.action-card');
+
         cards.forEach(card => {
+          // Mouse tracking for light effect
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Update CSS custom properties for light position
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+          });
+
+          // Click to expand
           card.addEventListener('click', (e) => {
             // Don't toggle if clicking inside the expanded content
             if (e.target.closest('.action-card-expanded')) return;
