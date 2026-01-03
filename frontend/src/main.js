@@ -325,6 +325,26 @@ videoList.addEventListener('click', async (e) => {
     if (e.target.tagName === 'BUTTON' && e.target.dataset.videoId) {
         const button = e.target;
 
+        // Check if it's the delete button
+        if (button.className === 'delete-video-btn') {
+            const videoId = button.dataset.videoId;
+            const videoTitle = button.dataset.videoTitle;
+
+            if (confirm(`Are you sure you want to delete "${videoTitle}"? This will permanently delete the video file, thumbnail, and all associated data.`)) {
+                try {
+                    await api.deleteVideo(videoId);
+                    // Refresh video list
+                    const videosResponse = await api.getVideos();
+                    ui.updateVideoList(videosResponse.data);
+                    alert('Video deleted successfully!');
+                } catch (error) {
+                    alert('Failed to delete video. See console for details.');
+                    console.error(error);
+                }
+            }
+            return;
+        }
+
         // Check if it's the subtitle button
         if (button.className === 'add-subtitle-btn') {
             const videoId = button.dataset.videoId;

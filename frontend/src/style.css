@@ -580,6 +580,39 @@ form {
   opacity: 0.15;
 }
 
+/* Delete button - small trash icon in corner */
+.delete-video-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  min-width: unset;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(5px);
+}
+
+.delete-video-btn:hover {
+  background: rgba(220, 38, 38, 0.9);
+  border-color: rgba(239, 68, 68, 0.5);
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+}
+
+.delete-video-btn::before {
+  display: none; /* Remove the shimmer effect for delete button */
+}
+
 .video-info {
   padding: 1.25rem;
 }

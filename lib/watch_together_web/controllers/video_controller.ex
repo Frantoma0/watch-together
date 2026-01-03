@@ -74,4 +74,26 @@ defmodule WatchTogetherWeb.VideoController do
         |> json(%{error: error_message})
     end
   end
+
+  @doc """
+  Deletes a video and all associated files.
+  """
+  def delete(conn, %{"id" => id}) do
+    case Media.delete_video(id) do
+      {:ok, _video} ->
+        conn
+        |> put_status(:ok)
+        |> json(%{message: "Video deleted successfully"})
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{errors: changeset})
+
+      {:error, error_message} when is_binary(error_message) ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: error_message})
+    end
+  end
 end

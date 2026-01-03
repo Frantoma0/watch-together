@@ -28,6 +28,51 @@ defmodule WatchTogether.Media do
     Repo.get!(Video, id)
   end
 
+  @doc """
+  Deletes a video and its associated files (video file, thumbnail, manifest, subtitles).
+  """
+  def delete_video(%Video{} = video) do
+    # Delete physical files
+    delete_video_files(video)
+
+    # Delete from database
+    Repo.delete(video)
+  end
+
+  def delete_video(id) when is_binary(id) do
+    video = get_video!(id)
+    delete_video(video)
+  end
+
+  defp delete_video_files(%Video{} = video) do
+    base_dir = Application.get_env(:watch_together, :uploads_dir, Path.join(["priv", "static"]))
+
+    # Delete main video file (for local storage)
+    if video.storage_type == "local" && video.storage_path do
+      video_path = Path.join([base_dir, String.trim_leading(video.storage_path, "/")])
+      File.rm(video_path)
+    end
+
+    # Delete thumbnail
+    if video.thumbnail_path do
+      thumbnail_path = Path.join([base_dir, String.trim_leading(video.thumbnail_path, "/")])
+      File.rm(thumbnail_path)
+    end
+
+    # Delete HLS manifest and segments
+    if video.manifest_path do
+      manifest_path = Path.join([base_dir, String.trim_leading(video.manifest_path, "/")])
+      manifest_dir = Path.dirname(manifest_path)
+      File.rm_rf(manifest_dir)
+    end
+
+    # Delete subtitles directory
+    subtitles_video_dir = Path.join(subtitles_dir(), to_string(video.id))
+    File.rm_rf(subtitles_video_dir)
+
+    :ok
+  end
+
   # Improved upload function
   def create_video_with_upload(uploader, %Plug.Upload{} = upload, attrs) do
     ext = Path.extname(upload.filename || "")

@@ -112,6 +112,14 @@ export function updateVideoList(videos) {
       ? `<img src="${video.thumbnail_path}" alt="${video.title}" class="video-thumbnail-img" onerror="this.style.display='none'; this.parentElement.classList.add('no-thumbnail');">`
       : '';
 
+    // Create delete button
+    const deleteButton = document.createElement('button');
+    deleteButton.innerHTML = '🗑️';
+    deleteButton.className = 'delete-video-btn';
+    deleteButton.title = 'Delete video';
+    deleteButton.dataset.videoId = video.id;
+    deleteButton.dataset.videoTitle = video.title;
+
     // Create card HTML
     li.innerHTML = `
       <div class="video-thumbnail ${video.thumbnail_path ? '' : 'no-thumbnail'}">
@@ -123,6 +131,10 @@ export function updateVideoList(videos) {
         <div class="video-actions"></div>
       </div>
     `;
+
+    // Add delete button to thumbnail area
+    const thumbnailContainer = li.querySelector('.video-thumbnail');
+    thumbnailContainer.appendChild(deleteButton);
 
     // Add buttons to actions container
     const actionsContainer = li.querySelector('.video-actions');

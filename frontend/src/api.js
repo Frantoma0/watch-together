@@ -59,6 +59,15 @@ export async function createVideoFromGoogleDrive(title, googleDriveUrl) {
   return response.json();
 }
 
+export async function deleteVideo(videoId) {
+  const response = await fetch(`${API_BASE}/videos/${videoId}`, {
+    method: 'DELETE',
+    headers: getHeaders()
+  });
+  if (!response.ok) throw new Error("Failed to delete video");
+  return response.json();
+}
+
 export async function getSubtitles(videoId) {
   const response = await fetch(`${API_BASE}/videos/${videoId}/subtitles`);
   if (!response.ok) throw new Error("Failed to fetch subtitles");
