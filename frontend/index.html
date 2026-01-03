@@ -180,19 +180,43 @@
       document.addEventListener('DOMContentLoaded', () => {
         const cards = document.querySelectorAll('.action-card');
 
-        cards.forEach(card => {
-          // Mouse tracking for light effect
-          card.addEventListener('mousemove', (e) => {
+        // Global mouse tracking for anticipatory light effect
+        document.addEventListener('mousemove', (e) => {
+          cards.forEach(card => {
             const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
 
-            // Update CSS custom properties for light position
-            card.style.setProperty('--mouse-x', `${x}px`);
-            card.style.setProperty('--mouse-y', `${y}px`);
+            // Calculate distance to card
+            const distanceThreshold = 200; // Show light when within 200px
+
+            // Find closest point on card to mouse
+            const closestX = Math.max(rect.left, Math.min(mouseX, rect.right));
+            const closestY = Math.max(rect.top, Math.min(mouseY, rect.bottom));
+
+            const distance = Math.sqrt(
+              Math.pow(mouseX - closestX, 2) +
+              Math.pow(mouseY - closestY, 2)
+            );
+
+            // Show light if mouse is near
+            if (distance < distanceThreshold) {
+              card.classList.add('mouse-near');
+
+              // Position light at closest edge point
+              const x = closestX - rect.left;
+              const y = closestY - rect.top;
+
+              card.style.setProperty('--mouse-x', `${x}px`);
+              card.style.setProperty('--mouse-y', `${y}px`);
+            } else {
+              card.classList.remove('mouse-near');
+            }
           });
+        });
 
-          // Click to expand
+        // Click to expand
+        cards.forEach(card => {
           card.addEventListener('click', (e) => {
             // Don't toggle if clicking inside the expanded content
             if (e.target.closest('.action-card-expanded')) return;
