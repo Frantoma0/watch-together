@@ -99,7 +99,7 @@ export function updateVideoList(videos) {
     const subtitleButton = document.createElement('button');
     subtitleButton.innerText = 'Add Subtitle';
     subtitleButton.dataset.videoId = video.id;
-    subtitleButton.className = 'button-secondary';
+    subtitleButton.className = 'add-subtitle-btn button-secondary';
 
     // Create thumbnail HTML with fallback to gradient
     const thumbnailHTML = video.thumbnail_path

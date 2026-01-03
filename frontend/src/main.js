@@ -10,6 +10,7 @@ import * as auth from './auth.js';
 let isSyncing = false;
 let isHost = false;
 let currentRoomId = null;
+let currentVideoId = null;
 const authScreen = document.getElementById('auth-screen');
 const homeScreen = document.getElementById('home-screen');
 const watchScreen = document.getElementById('watch-screen');
@@ -419,6 +420,7 @@ videoList.addEventListener('click', async (e) => {
             const videosResponse = await api.getVideos();
             const video = videosResponse.data.find(v => v.id == videoId);
 
+            currentVideoId = video.id;
             ui.showWatchScreen(video);
             ui.displayShareLink(roomId, video);
 
@@ -455,6 +457,7 @@ joinRoomBtn.addEventListener('click', async () => {
         const video = roomResponse.data.video;
         currentRoomId = roomId;
 
+        currentVideoId = video.id;
         ui.showWatchScreen(video);
 
         const channel = socket.connectToChannel(roomId, (response) => {
@@ -532,5 +535,79 @@ if (homeLogo) {
 if (watchLogo) {
     watchLogo.addEventListener('click', handleLogoClick);
 }
+
+// ======================================================
+// 8. SUBTITLE TOGGLE FUNCTIONALITY
+// ======================================================
+const subtitleToggleBtn = document.getElementById('subtitle-toggle-btn');
+
+if (subtitleToggleBtn) {
+    subtitleToggleBtn.addEventListener('click', () => {
+        const tracks = player.textTracks;
+
+        // If no subtitles exist, offer to upload
+        if (tracks.length === 0) {
+            if (confirm('No subtitles available. Would you like to upload subtitles for this video?')) {
+                if (currentVideoId) {
+                    handleSubtitleUpload(currentVideoId);
+                }
+            }
+            return;
+        }
+
+        // Check if any track is currently showing
+        let anyShowing = false;
+        for (let i = 0; i < tracks.length; i++) {
+            if (tracks[i].mode === 'showing') {
+                anyShowing = true;
+                break;
+            }
+        }
+
+        // Toggle all tracks
+        if (anyShowing) {
+            // Turn off all subtitles
+            for (let i = 0; i < tracks.length; i++) {
+                tracks[i].mode = 'hidden';
+            }
+            subtitleToggleBtn.classList.remove('active');
+        } else {
+            // Turn on the first subtitle track
+            if (tracks.length > 0) {
+                tracks[0].mode = 'showing';
+                subtitleToggleBtn.classList.add('active');
+            }
+        }
+    });
+}
+
+// Update subtitle button state when tracks change
+player.addEventListener('loadedmetadata', () => {
+    const tracks = player.textTracks;
+
+    if (tracks.length === 0) {
+        subtitleToggleBtn.classList.add('no-subtitles');
+        subtitleToggleBtn.classList.remove('active');
+        subtitleToggleBtn.title = 'Upload Subtitles';
+    } else {
+        subtitleToggleBtn.classList.remove('no-subtitles');
+        subtitleToggleBtn.title = 'Toggle Subtitles';
+
+        // Check if any track is showing
+        let anyShowing = false;
+        for (let i = 0; i < tracks.length; i++) {
+            if (tracks[i].mode === 'showing') {
+                anyShowing = true;
+                break;
+            }
+        }
+
+        if (anyShowing) {
+            subtitleToggleBtn.classList.add('active');
+        } else {
+            subtitleToggleBtn.classList.remove('active');
+        }
+    }
+});
 
 initialize();
