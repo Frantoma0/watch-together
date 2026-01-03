@@ -177,27 +177,103 @@ defmodule WatchTogether.Media do
 
   @doc """
   Creates a video entry from a Google Drive share link.
-  No file upload required - video stays on Google Drive.
+  Downloads the video locally for full sync support, thumbnails, and transcoding.
   """
   def create_video_from_google_drive(uploader, google_drive_url, attrs) do
     alias WatchTogether.Storage.GoogleDriveHelper
 
     with {:ok, file_id} <- GoogleDriveHelper.extract_file_id(google_drive_url),
-         embed_url = GoogleDriveHelper.get_embed_url(file_id),
-         video_attrs =
-           attrs
-           |> Map.put("storage_type", "google_drive")
-           |> Map.put("google_drive_file_id", file_id)
-           |> Map.put("google_drive_url", embed_url)
-           |> Map.put("storage_path", embed_url)
-           |> Map.put("status", "ready")
-           |> Map.put("uploaded_by_id", uploader.id) do
-      %Video{}
-      |> Video.google_drive_changeset(video_attrs)
-      |> Repo.insert()
+         {:ok, temp_file_path} <- download_from_google_drive(file_id, attrs["title"]) do
+      # Process the downloaded file like a regular upload
+      # Create a unique filename
+      ext = Path.extname(temp_file_path)
+      unique_filename = "gdrive_#{System.unique_integer([:positive])}#{ext}"
+      upload_dir = uploads_dir()
+      save_path = Path.join(upload_dir, unique_filename)
+      public_path = "/uploads/#{unique_filename}"
+
+      # Ensure upload directory exists
+      File.mkdir_p(upload_dir)
+
+      # Get file size
+      size_bytes =
+        case File.stat(temp_file_path) do
+          {:ok, %File.Stat{size: size}} -> size
+          {:error, _} -> 0
+        end
+
+      # Extract metadata and process like regular upload
+      with {:ok, metadata} <- extract_video_metadata(temp_file_path),
+           video_attrs =
+             attrs
+             |> Map.put("storage_path", public_path)
+             |> Map.put("storage_type", "local")
+             |> Map.put("size_bytes", size_bytes)
+             |> Map.put("google_drive_file_id", file_id)
+             |> Map.put("google_drive_url", GoogleDriveHelper.get_embed_url(file_id))
+             |> Map.put("uploaded_by_id", uploader.id)
+             |> Map.merge(metadata) do
+        Ecto.Multi.new()
+        |> Ecto.Multi.run(:copy_file, fn _, _ ->
+          case File.cp(temp_file_path, save_path) do
+            :ok ->
+              File.rm(temp_file_path)
+              {:ok, nil}
+
+            {:error, reason} ->
+              {:error, "Failed to copy file: #{inspect(reason)}"}
+          end
+        end)
+        |> Ecto.Multi.insert(:video, Video.changeset(%Video{}, video_attrs))
+        |> Ecto.Multi.run(:generate_thumbnail, fn _, %{video: video} ->
+          case generate_thumbnail(save_path, video.id) do
+            {:ok, thumbnail_path} ->
+              video
+              |> Ecto.Changeset.change(%{thumbnail_path: thumbnail_path})
+              |> Repo.update()
+
+            {:error, _reason} ->
+              IO.puts("Warning: Thumbnail generation failed for video #{video.id}")
+              {:ok, video}
+          end
+        end)
+        |> Repo.transaction()
+        |> case do
+          {:ok, %{generate_thumbnail: video}} -> {:ok, video}
+          {:error, :copy_file, error_reason, _} -> {:error, error_reason}
+          {:error, :video, changeset, _} -> {:error, changeset}
+          {:error, :generate_thumbnail, error_reason, _} -> {:error, error_reason}
+        end
+      end
     else
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  @doc """
+  Downloads a video file from Google Drive to a temporary location.
+  Returns {:ok, temp_file_path} or {:error, reason}.
+  """
+  defp download_from_google_drive(file_id, title) do
+    # Construct Google Drive direct download URL
+    download_url = "https://drive.google.com/uc?export=download&id=#{file_id}"
+
+    # Create temp file path
+    temp_dir = System.tmp_dir!()
+    safe_title = String.replace(title || "video", ~r/[^a-zA-Z0-9_-]/, "_")
+    temp_filename = "gdrive_download_#{safe_title}_#{System.unique_integer([:positive])}.mp4"
+    temp_file_path = Path.join(temp_dir, temp_filename)
+
+    # Download using wget or curl
+    case System.cmd("curl", ["-L", "-o", temp_file_path, download_url], stderr_to_stdout: true) do
+      {_output, 0} ->
+        {:ok, temp_file_path}
+
+      {output, _} ->
+        {:error, "Failed to download from Google Drive: #{output}"}
+    end
+  rescue
+    e -> {:error, "Download failed: #{inspect(e)}"}
   end
 
   # ===================================

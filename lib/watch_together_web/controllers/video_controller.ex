@@ -51,7 +51,7 @@ defmodule WatchTogetherWeb.VideoController do
 
   @doc """
   Creates a video entry from a Google Drive share link.
-  No file upload - video stays on Google Drive.
+  Downloads the video locally for full sync support.
   """
   def create_from_google_drive(conn, %{"title" => title, "google_drive_url" => google_drive_url}) do
     current_user = conn.assigns.current_user
@@ -59,9 +59,12 @@ defmodule WatchTogetherWeb.VideoController do
 
     case Media.create_video_from_google_drive(current_user, google_drive_url, attrs) do
       {:ok, video} ->
+        # Queue transcode job in background
+        Media.queue_transcode(video.id)
+
         conn
         |> put_status(:created)
-        |> json(%{data: video, message: "Video added from Google Drive successfully!"})
+        |> json(%{data: video, message: "Video downloaded from Google Drive successfully!"})
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
