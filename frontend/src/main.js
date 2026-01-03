@@ -205,6 +205,40 @@ async function handleKickUser(userId) {
 // 4. VIDEO/SUBTITLE UPLOAD
 // ======================================================
 
+async function reloadSubtitles(videoId) {
+    try {
+        // Fetch updated subtitles
+        const subtitlesResponse = await api.getSubtitles(videoId);
+        const subtitles = subtitlesResponse.data;
+
+        // Clear existing subtitle tracks
+        const existingTracks = player.querySelectorAll('track');
+        existingTracks.forEach(track => track.remove());
+
+        // Add new subtitle tracks
+        subtitles.forEach((subtitle, index) => {
+            const track = document.createElement('track');
+            track.kind = 'subtitles';
+            track.label = subtitle.label;
+            track.srclang = subtitle.language;
+            track.src = subtitle.storage_path;
+
+            // Set first subtitle as default
+            if (index === 0) {
+                track.default = true;
+            }
+
+            player.appendChild(track);
+        });
+
+        // Notify Plyr to update
+        const playerModule = await import('./player.js');
+        playerModule.refreshSubtitles(player);
+    } catch (error) {
+        console.error('Failed to reload subtitles:', error);
+    }
+}
+
 function handleSubtitleUpload(videoId) {
     const input = document.createElement('input');
     input.type = 'file';
@@ -236,6 +270,11 @@ function handleSubtitleUpload(videoId) {
             alert(needsConversion
                 ? 'Subtitle converted and uploaded successfully!'
                 : 'Subtitle uploaded successfully!');
+
+            // Reload subtitles in the player if we're in a room
+            if (currentVideoId === videoId && watchScreen.style.display === 'block') {
+                await reloadSubtitles(videoId);
+            }
         } catch (error) {
             alert('Failed to upload subtitle. See console for details.');
             console.error(error);
@@ -535,79 +574,5 @@ if (homeLogo) {
 if (watchLogo) {
     watchLogo.addEventListener('click', handleLogoClick);
 }
-
-// ======================================================
-// 8. SUBTITLE TOGGLE FUNCTIONALITY
-// ======================================================
-const subtitleToggleBtn = document.getElementById('subtitle-toggle-btn');
-
-if (subtitleToggleBtn) {
-    subtitleToggleBtn.addEventListener('click', () => {
-        const tracks = player.textTracks;
-
-        // If no subtitles exist, offer to upload
-        if (tracks.length === 0) {
-            if (confirm('No subtitles available. Would you like to upload subtitles for this video?')) {
-                if (currentVideoId) {
-                    handleSubtitleUpload(currentVideoId);
-                }
-            }
-            return;
-        }
-
-        // Check if any track is currently showing
-        let anyShowing = false;
-        for (let i = 0; i < tracks.length; i++) {
-            if (tracks[i].mode === 'showing') {
-                anyShowing = true;
-                break;
-            }
-        }
-
-        // Toggle all tracks
-        if (anyShowing) {
-            // Turn off all subtitles
-            for (let i = 0; i < tracks.length; i++) {
-                tracks[i].mode = 'hidden';
-            }
-            subtitleToggleBtn.classList.remove('active');
-        } else {
-            // Turn on the first subtitle track
-            if (tracks.length > 0) {
-                tracks[0].mode = 'showing';
-                subtitleToggleBtn.classList.add('active');
-            }
-        }
-    });
-}
-
-// Update subtitle button state when tracks change
-player.addEventListener('loadedmetadata', () => {
-    const tracks = player.textTracks;
-
-    if (tracks.length === 0) {
-        subtitleToggleBtn.classList.add('no-subtitles');
-        subtitleToggleBtn.classList.remove('active');
-        subtitleToggleBtn.title = 'Upload Subtitles';
-    } else {
-        subtitleToggleBtn.classList.remove('no-subtitles');
-        subtitleToggleBtn.title = 'Toggle Subtitles';
-
-        // Check if any track is showing
-        let anyShowing = false;
-        for (let i = 0; i < tracks.length; i++) {
-            if (tracks[i].mode === 'showing') {
-                anyShowing = true;
-                break;
-            }
-        }
-
-        if (anyShowing) {
-            subtitleToggleBtn.classList.add('active');
-        } else {
-            subtitleToggleBtn.classList.remove('active');
-        }
-    }
-});
 
 initialize();
