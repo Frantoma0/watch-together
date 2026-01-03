@@ -613,6 +613,16 @@ form {
   display: none; /* Remove the shimmer effect for delete button */
 }
 
+.delete-video-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #ffffff;
+}
+
+.delete-video-btn:hover svg {
+  color: #ffffff;
+}
+
 .video-info {
   padding: 1.25rem;
 }
