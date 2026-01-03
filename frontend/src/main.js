@@ -499,4 +499,29 @@ async function initialize() {
     }
 }
 
+// ======================================================
+// 7. LOGO CLICK HANDLERS
+// ======================================================
+// Make logos clickable to navigate home
+const homeLogo = document.getElementById('home-logo');
+const watchLogo = document.getElementById('watch-logo');
+
+function handleLogoClick() {
+    if (auth.isAuthenticated()) {
+        // Navigate to home screen if authenticated
+        showHomeScreenAuthenticated();
+    } else {
+        // Navigate to login screen if not authenticated
+        showAuthScreen();
+    }
+}
+
+if (homeLogo) {
+    homeLogo.addEventListener('click', handleLogoClick);
+}
+
+if (watchLogo) {
+    watchLogo.addEventListener('click', handleLogoClick);
+}
+
 initialize();

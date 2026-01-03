@@ -114,6 +114,16 @@ body {
     0 0 40px rgba(0, 206, 209, 0.3);
 }
 
+/* Clickable logo container */
+.logo-container.clickable {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.logo-container.clickable:hover {
+  opacity: 0.8;
+}
+
 /* ========================================
    LAYOUT CONTAINERS
    ======================================== */
