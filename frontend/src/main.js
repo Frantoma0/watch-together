@@ -12,6 +12,7 @@ let isHost = false;
 let currentRoomId = null;
 const authScreen = document.getElementById('auth-screen');
 const homeScreen = document.getElementById('home-screen');
+const watchScreen = document.getElementById('watch-screen');
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
 const loginFormContainer = document.getElementById('login-form-container');
