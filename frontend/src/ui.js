@@ -74,15 +74,9 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
 }
 
 export function displayShareLink(roomId, video) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('roomId', roomId);
-    // Добавяме и инфо за видеото, за да може "гостът" да го зареди
-    url.searchParams.set('videoTitle', video.title);
-    url.searchParams.set('videoPath', video.storage_path);
-
     shareLinkContainer.innerHTML = `
         <strong>Share this room</strong>
-        <input type="text" class="share-input" value="${url.href}" readonly onclick="this.select()">
+        <input type="text" class="share-input" value="${roomId}" readonly onclick="this.select()">
     `;
 }
 
