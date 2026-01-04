@@ -756,6 +756,11 @@ form {
 .plyr {
   border-radius: 12px;
   overflow: hidden;
+
+  /* Override Plyr's CSS variables to completely disable hover backgrounds */
+  --plyr-video-control-background-hover: transparent !important;
+  --plyr-audio-control-background-hover: transparent !important;
+  --plyr-color-main: transparent !important;
 }
 
 .plyr__controls {
