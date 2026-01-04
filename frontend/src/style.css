@@ -796,6 +796,7 @@ form {
 .plyr,
 .plyr *,
 .plyr__control,
+.plyr__control--overlaid,
 .plyr__controls,
 .plyr__controls *,
 .plyr__controls button,
