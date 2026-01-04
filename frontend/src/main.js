@@ -149,24 +149,39 @@ async function showHomeScreenAuthenticated() {
 
 function setupVideoEventListeners(channel) {
     player.addEventListener("play", () => {
+        console.log('[Video Event] Play triggered, isSyncing:', isSyncing, 'channel exists:', !!socket.getChannel());
         if (isSyncing) { isSyncing = false; return; }
         // Don't push if channel is disconnected
-        if (!socket.getChannel()) return;
+        if (!socket.getChannel()) {
+            console.log('[Video Event] Cannot push play - no channel');
+            return;
+        }
         // Any user can control playback now!
+        console.log('[Video Event] Pushing play event to server, time:', player.currentTime);
         socket.push("play", { time: player.currentTime });
     });
     player.addEventListener("pause", () => {
+        console.log('[Video Event] Pause triggered, isSyncing:', isSyncing, 'channel exists:', !!socket.getChannel());
         if (isSyncing) { isSyncing = false; return; }
         // Don't push if channel is disconnected
-        if (!socket.getChannel()) return;
+        if (!socket.getChannel()) {
+            console.log('[Video Event] Cannot push pause - no channel');
+            return;
+        }
         // Any user can control playback now!
+        console.log('[Video Event] Pushing pause event to server, time:', player.currentTime);
         socket.push("pause", { time: player.currentTime });
     });
     player.addEventListener("seeked", () => {
+        console.log('[Video Event] Seeked triggered, isSyncing:', isSyncing, 'channel exists:', !!socket.getChannel());
         if (isSyncing) { isSyncing = false; return; }
         // Don't push if channel is disconnected
-        if (!socket.getChannel()) return;
+        if (!socket.getChannel()) {
+            console.log('[Video Event] Cannot push seek - no channel');
+            return;
+        }
         // Any user can control playback now!
+        console.log('[Video Event] Pushing seek event to server, time:', player.currentTime);
         socket.push("seek", { time: player.currentTime });
     });
 }
