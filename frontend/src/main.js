@@ -102,6 +102,8 @@ async function showHomeScreenAuthenticated() {
   // Pause and mute the video (will be properly cleaned up when joining next room)
   if (player) {
     console.log('[Navigation] Pausing video...');
+    // Set isSyncing to prevent pause event from pushing to disconnected channel
+    isSyncing = true;
     player.pause();
     player.muted = true;
     player.currentTime = 0;
