@@ -776,12 +776,20 @@ form {
   border: 2px solid rgba(255, 255, 255, 0.5);
 }
 
-/* Remove hover effect on large play button */
+/* Remove hover effect on large play button - COMPLETE FREEZE */
 .plyr__control--overlaid:hover,
-.plyr__control--overlaid:focus {
+.plyr__control--overlaid:focus,
+.plyr__control--overlaid:focus-visible {
   background: var(--gradient-primary) !important;
+  background-color: var(--gradient-primary) !important;
+  background-image: none !important;
   transform: none !important;
   border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  opacity: 0.9 !important;
+  transition: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+  filter: none !important;
 }
 
 /* Disable ALL animations, transitions, and transforms for Plyr controls */
