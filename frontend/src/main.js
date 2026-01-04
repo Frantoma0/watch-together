@@ -201,13 +201,20 @@ async function loadRoomMembers() {
 }
 
 async function handleKickUser(userId) {
-    if (!currentRoomId) return;
+    console.log('[Kick] handleKickUser called with userId:', userId);
+    console.log('[Kick] currentRoomId:', currentRoomId);
+
+    if (!currentRoomId) {
+        console.error('[Kick] No currentRoomId, aborting');
+        return;
+    }
 
     try {
-        await socket.kickUser(userId);
-        console.log(`Kicked user ${userId}`);
+        console.log('[Kick] Calling socket.kickUser...');
+        socket.kickUser(userId);
+        console.log('[Kick] Kick command sent for user:', userId);
     } catch (error) {
-        console.error("Failed to kick user:", error);
+        console.error("[Kick] Failed to kick user:", error);
         alert("Failed to kick user");
     }
 }

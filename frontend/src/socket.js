@@ -69,9 +69,19 @@ export function getChannel() {
 
 // Kick a user from the room (host only)
 export function kickUser(userId) {
+  console.log('[Socket] kickUser called with:', userId);
+  console.log('[Socket] Channel exists:', !!channel);
+
   if (channel) {
+    console.log('[Socket] Pushing kick_user event...');
     channel.push("kick_user", { user_id: userId })
-      .receive("ok", () => console.log(`User ${userId} kicked successfully.`))
-      .receive("error", (reasons) => console.error(`Failed to kick user`, reasons));
+      .receive("ok", (response) => {
+        console.log(`[Socket] User ${userId} kicked successfully.`, response);
+      })
+      .receive("error", (reasons) => {
+        console.error(`[Socket] Failed to kick user:`, reasons);
+      });
+  } else {
+    console.error('[Socket] No channel available to send kick command');
   }
 }
