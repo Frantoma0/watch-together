@@ -27,7 +27,16 @@ export function initializePlayer(videoElement, videoUrl) {
     hlsInstance = null;
   }
 
-  // Don't reset the video element - just let the new source load
+  // Reset video element to ensure clean state
+  console.log('[Player] Resetting video element state');
+  videoElement.pause();
+  videoElement.removeAttribute('src');
+  // Remove all source elements that might exist
+  while (videoElement.firstChild) {
+    videoElement.removeChild(videoElement.firstChild);
+  }
+  videoElement.load();
+
   console.log('[Player] Ready to initialize with new source');
 
   // Check if it's an HLS manifest
@@ -71,6 +80,7 @@ export function initializePlayer(videoElement, videoUrl) {
     } else if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
       // Native HLS support (Safari)
       videoElement.src = videoUrl;
+      videoElement.load();
       initPlyr(videoElement);
     } else {
       console.error('HLS is not supported in this browser');
@@ -79,6 +89,7 @@ export function initializePlayer(videoElement, videoUrl) {
   } else {
     // Regular video (MP4, etc.)
     videoElement.src = videoUrl;
+    videoElement.load();
     initPlyr(videoElement);
   }
 }
