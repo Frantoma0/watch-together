@@ -623,13 +623,8 @@ const homeLogo = document.getElementById('home-logo');
 const watchLogo = document.getElementById('watch-logo');
 
 function handleLogoClick() {
-    if (auth.isAuthenticated()) {
-        // Navigate to home screen if authenticated
-        showHomeScreenAuthenticated();
-    } else {
-        // Navigate to login screen if not authenticated
-        showAuthScreen();
-    }
+    // Refresh the entire page to ensure clean state
+    location.reload();
 }
 
 if (homeLogo) {
