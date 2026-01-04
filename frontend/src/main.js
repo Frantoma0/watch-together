@@ -3,7 +3,7 @@ import * as ui from './ui.js';
 import * as api from './api.js';
 import * as socket from './socket.js';
 import * as auth from './auth.js';
-import * as player from './player.js';
+import * as playerModule from './player.js';
 
 // ======================================================
 // 1. ГЛОБАЛНИ ПРОМЕНЛИВИ И РЕФЕРЕНЦИИ
@@ -100,7 +100,7 @@ async function showHomeScreenAuthenticated() {
 
   // Stop and destroy the video player to stop audio playback
   console.log('[Navigation] Stopping video player...');
-  player.destroyPlayer();
+  playerModule.destroyPlayer();
 
   // Disconnect from any active room channel
   socket.disconnectFromChannel();
