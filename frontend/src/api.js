@@ -105,7 +105,9 @@ export async function deleteVideo(videoId) {
 }
 
 export async function getSubtitles(videoId) {
-  const response = await fetch(`${API_BASE}/videos/${videoId}/subtitles`);
+  const response = await fetch(`${API_BASE}/videos/${videoId}/subtitles`, {
+    headers: getHeaders()
+  });
   if (!response.ok) throw new Error("Failed to fetch subtitles");
   return response.json();
 }
