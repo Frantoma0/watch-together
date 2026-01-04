@@ -98,9 +98,13 @@ function showAuthScreen() {
 async function showHomeScreenAuthenticated() {
   console.log('[Navigation] Navigating to home screen, disconnecting from room...');
 
-  // Stop and destroy the video player to stop audio playback
-  console.log('[Navigation] Stopping video player...');
-  playerModule.destroyPlayer();
+  // Pause and mute the video (will be properly cleaned up when joining next room)
+  if (player) {
+    console.log('[Navigation] Pausing video...');
+    player.pause();
+    player.muted = true;
+    player.currentTime = 0;
+  }
 
   // Disconnect from any active room channel
   socket.disconnectFromChannel();
