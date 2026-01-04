@@ -27,10 +27,8 @@ export function initializePlayer(videoElement, videoUrl) {
     hlsInstance = null;
   }
 
-  // Reset video element to clean state
-  videoElement.removeAttribute('src');
-  videoElement.load();
-  console.log('[Player] Video element reset');
+  // Don't reset the video element - just let the new source load
+  console.log('[Player] Ready to initialize with new source');
 
   // Check if it's an HLS manifest
   if (videoUrl.endsWith('.m3u8')) {
