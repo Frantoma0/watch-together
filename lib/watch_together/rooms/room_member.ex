@@ -26,7 +26,7 @@ defmodule WatchTogether.Rooms.RoomMember do
   # ДОБАВЕНО: Changeset функция, която ще ни трябва по-късно
   def changeset(room_member, attrs) do
     room_member
-    |> cast(attrs, [:role, :joined_at])
+    |> cast(attrs, [:user_id, :room_id, :role, :joined_at])
     |> validate_required([:user_id, :room_id])
     |> assoc_constraint(:user)
     |> assoc_constraint(:room)
