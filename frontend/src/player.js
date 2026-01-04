@@ -7,6 +7,37 @@ let hlsInstance = null;
 let plyrInstance = null;
 
 /**
+ * Recreate the video element to ensure clean state
+ * @param {HTMLVideoElement} oldVideoElement - The old video element
+ * @returns {HTMLVideoElement} The new video element
+ */
+function recreateVideoElement(oldVideoElement) {
+  console.log('[Player] Recreating video element for clean state');
+
+  const parent = oldVideoElement.parentNode;
+  const newVideo = document.createElement('video');
+
+  // Copy attributes
+  newVideo.id = oldVideoElement.id;
+  newVideo.className = oldVideoElement.className;
+  newVideo.crossOrigin = 'anonymous';
+
+  // Copy subtitle tracks
+  const tracks = oldVideoElement.querySelectorAll('track');
+  tracks.forEach(track => {
+    const newTrack = track.cloneNode(true);
+    newVideo.appendChild(newTrack);
+    console.log('[Player] Copied track:', track.label);
+  });
+
+  // Replace in DOM
+  parent.replaceChild(newVideo, oldVideoElement);
+  console.log('[Player] Video element recreated');
+
+  return newVideo;
+}
+
+/**
  * Initialize video player with HLS support and Plyr controls
  * @param {HTMLVideoElement} videoElement - The video element
  * @param {string} videoUrl - The video URL (can be .m3u8 or regular video)
@@ -26,6 +57,9 @@ export function initializePlayer(videoElement, videoUrl) {
     hlsInstance.destroy();
     hlsInstance = null;
   }
+
+  // Recreate video element to ensure completely clean state
+  videoElement = recreateVideoElement(videoElement);
 
   console.log('[Player] Ready to initialize with new source');
 
