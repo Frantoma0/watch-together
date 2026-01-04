@@ -4,17 +4,31 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   server: {
-    // Тази настройка позволява на Vite да бъде достъпен в мрежата
-    host: true, 
+    allowedHosts: true, // <--- This fixes the error by allowing ANY Cloudflare URL
+    host: '0.0.0.0',
     port: 5173,
+    strictPort: true,
+    hmr: {
+      clientPort: 5173,
+      protocol: 'ws',
+      host: 'localhost'
+    },
     proxy: {
-      // Всички заявки, които започват с /api, ще бъдат препратени
       '/api': {
-        // Към твоя Phoenix сървър
         target: 'http://localhost:4000',
-        // Тези две опции са важни за правилната работа на проксито
         changeOrigin: true,
         secure: false,
+      },
+      '/uploads': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/socket': {
+        target: 'ws://localhost:4000',
+        changeOrigin: true,
+        secure: false,
+        ws: true, // Enable WebSocket proxying
       }
     }
   }

@@ -1,96 +1,1188 @@
+/* ========================================
+   WatchTogether - Netflix-Inspired Modern Design
+   Icon-Based Homepage with Circular Elements
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  /* Color Palette - Logo Gradient */
+  --warm-brown: #8B4513;
+  --warm-red: #CD5C5C;
+  --warm-purple: #8B008B;
+  --cool-blue: #4169E1;
+  --cool-cyan: #00CED1;
+  --cool-teal: #20B2AA;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  /* Netflix-Style Backgrounds */
+  --bg-black: #0F0F0F;
+  --bg-dark: #141414;
+  --bg-card: #1F1F1F;
+  --bg-card-hover: #2A2A2A;
+  --bg-input: #2A2A2A;
+  --bg-input-focus: #333333;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  /* Text Colors */
+  --text-primary: #FFFFFF;
+  --text-secondary: #B3B3B3;
+  --text-dim: #808080;
+  --text-placeholder: #AAAAAA;
+
+  /* Logo Gradient - Primary Action */
+  --gradient-primary: linear-gradient(135deg,
+    var(--warm-purple) 0%,
+    var(--cool-blue) 50%,
+    var(--cool-cyan) 100%
+  );
+
+  /* Warm Gradient - Secondary Action */
+  --gradient-warm: linear-gradient(135deg,
+    var(--warm-red) 0%,
+    var(--warm-purple) 100%
+  );
+
+  /* Cool Gradient - Accent */
+  --gradient-cool: linear-gradient(135deg,
+    var(--cool-blue) 0%,
+    var(--cool-teal) 100%
+  );
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.8);
+  --shadow-glow: 0 0 20px rgba(65, 105, 225, 0.3);
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  line-height: 1.6;
   min-height: 100vh;
+  overflow-x: hidden;
 }
+
+/* ========================================
+   LOGO STYLING WITH OUTER GLOW
+   ======================================== */
+
+.logo {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  transition: all 0.3s ease;
+  /* Multi-layered glow effect for SVG logo */
+  filter:
+    drop-shadow(0 0 10px rgba(0, 206, 209, 0.6))
+    drop-shadow(0 0 20px rgba(65, 105, 225, 0.4))
+    drop-shadow(0 0 30px rgba(139, 0, 139, 0.3));
+}
+
+.logo:hover {
+  transform: scale(1.05);
+  /* Intensify glow on hover */
+  filter:
+    drop-shadow(0 0 15px rgba(0, 206, 209, 0.8))
+    drop-shadow(0 0 25px rgba(65, 105, 225, 0.6))
+    drop-shadow(0 0 35px rgba(139, 0, 139, 0.4));
+}
+
+.logo-text {
+  font-size: 2rem;
+  font-weight: 900;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+  display: inline-block;
+  /* Multi-layered text glow - cyan, blue, purple */
+  text-shadow:
+    0 0 10px rgba(0, 206, 209, 0.7),
+    0 0 20px rgba(65, 105, 225, 0.5),
+    0 0 30px rgba(139, 0, 139, 0.4),
+    0 0 40px rgba(0, 206, 209, 0.3);
+}
+
+/* Clickable logo container */
+.logo-container.clickable {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.logo-container.clickable:hover {
+  opacity: 0.8;
+}
+
+/* ========================================
+   LAYOUT CONTAINERS
+   ======================================== */
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 4%;
+}
+
+.screen {
+  min-height: 100vh;
+  padding: 2rem 0;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ========================================
+   HEADER / NAV
+   ======================================== */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 0 3rem;
+  margin-bottom: 1rem;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.user-email {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* ========================================
+   TYPOGRAPHY
+   ======================================== */
 
 h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
+h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 1.5rem 0 1rem;
+}
+
+p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+button {
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.75rem 1.75rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: none;
+  background: var(--gradient-primary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: none;
+  display: none;
+}
+
+button:hover::before {
+  left: -100%;
+  display: none;
+}
+
+button:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.button-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.button-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.button-small {
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.button-large {
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem;
+  border-radius: 8px;
+}
+
+/* ========================================
+   INPUTS - IMPROVED VISIBILITY
+   ======================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="file"] {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-input);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--cool-blue);
+  background-color: var(--bg-input-focus);
+  box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+}
+
+input::placeholder {
+  color: var(--text-placeholder);
+}
+
+input[type="file"] {
+  padding: 0.75rem;
+  cursor: pointer;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+input[type="file"]:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background-color: var(--bg-card-hover);
+}
+
+/* ========================================
+   HOMEPAGE - ICON-BASED GRID LAYOUT
+   ======================================== */
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.action-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle corner spotlight effect */
+.action-card::before {
+  content: '';
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  /* Position will be set via JavaScript */
+  left: var(--mouse-x, -100px);
+  top: var(--mouse-y, -100px);
+  transform: translate(-50%, -50%);
+}
+
+/* Bright, focused gradient (purple-blue for Join) */
+.action-card::before {
+  background: radial-gradient(circle, rgba(139, 0, 139, 0.6) 0%, rgba(65, 105, 225, 0.3) 30%, transparent 60%);
+}
+
+/* Red-purple gradient for Upload card */
+.action-card:nth-child(2)::before {
+  background: radial-gradient(circle, rgba(205, 92, 92, 0.6) 0%, rgba(139, 0, 139, 0.3) 30%, transparent 60%);
+}
+
+/* Blue-cyan gradient for Google Drive card */
+.action-card:nth-child(3)::before {
+  background: radial-gradient(circle, rgba(65, 105, 225, 0.6) 0%, rgba(0, 206, 209, 0.3) 30%, transparent 60%);
+}
+
+/* Show light when mouse is near (controlled by JS) */
+.action-card.mouse-near::before {
+  opacity: 1;
+}
+
+.action-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(65, 105, 225, 0.3);
+}
+
+.action-card-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  background: var(--gradient-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  box-shadow: var(--shadow-glow);
+  position: relative;
+  z-index: 1;
+}
+
+.action-card-icon.secondary {
+  background: var(--gradient-warm);
+}
+
+.action-card-icon.tertiary {
+  background: var(--gradient-cool);
+}
+
+.action-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.action-card p {
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+  position: relative;
+  z-index: 1;
+}
+
+.action-card-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Expandable card content */
+.action-card-expanded {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.action-card.expanded .action-card-expanded {
+  max-height: 500px;
+  margin-top: 1.5rem;
+}
+
+/* Progress Bar Styles */
+.progress-container {
+  margin-top: 1rem;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient-primary);
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated shimmer effect for progress bar */
+.progress-bar-fill::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Google Drive indeterminate progress animation */
+.gdrive-progress-animation {
+  animation: indeterminate 1.5s ease-in-out infinite;
+}
+
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.progress-text {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
+/* ========================================
+   CIRCULAR ACCENT ELEMENTS
+   ======================================== */
+
+.circle-accent {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.6;
 }
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
+
+.circle-accent-1 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(139, 0, 139, 0.15) 0%, transparent 70%);
+  top: -150px;
+  right: -150px;
 }
-.logo.vanilla:hover {
-  filter: drop-shadow(0 0 2em #f7df1eaa);
+
+.circle-accent-2 {
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(65, 105, 225, 0.15) 0%, transparent 70%);
+  bottom: -100px;
+  left: -100px;
 }
+
+/* ========================================
+   CARDS & SECTIONS
+   ======================================== */
 
 .card {
-  padding: 2em;
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.read-the-docs {
-  color: #888;
+.auth-card {
+  max-width: 450px;
+  margin: 4rem auto;
+  padding: 3rem 2.5rem;
+  text-align: center;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+.auth-card h2 {
+  margin-bottom: 2rem;
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  margin: 3rem 0;
+  border: none;
+}
+
+/* ========================================
+   FORMS
+   ======================================== */
+
+form {
+  margin: 1.5rem 0;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-inline {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.form-inline input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.form-hint {
+  font-size: 0.875rem;
+  color: var(--text-dim);
+  margin-top: 0.5rem;
+}
+
+/* ========================================
+   VIDEO GRID (Netflix-Style)
+   ======================================== */
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin-top: 1.5rem;
+}
+
+.video-card {
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+.video-card:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-lg);
+  z-index: 10;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.video-thumbnail {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.video-thumbnail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-primary);
+  opacity: 0.15;
+}
+
+/* Thumbnail image styling */
+.video-thumbnail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+/* Show gradient only when no thumbnail */
+.video-thumbnail.no-thumbnail::before {
+  opacity: 0.15;
+}
+
+/* Delete button - small trash icon in corner */
+.delete-video-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  min-width: unset;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(5px);
+}
+
+.delete-video-btn:hover {
+  background: rgba(220, 38, 38, 0.9);
+  border-color: rgba(239, 68, 68, 0.5);
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+}
+
+.delete-video-btn::before {
+  display: none; /* Remove the shimmer effect for delete button */
+}
+
+.delete-video-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #ffffff;
+}
+
+.delete-video-btn:hover svg {
+  color: #ffffff;
+}
+
+.video-info {
+  padding: 1.25rem;
+}
+
+.video-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.video-status {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  text-transform: capitalize;
+}
+
+.video-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.video-actions button {
+  flex: 1;
+  min-width: 100px;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+}
+
+/* ========================================
+   VIDEO PLAYER
+   ======================================== */
+
+.player-container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  position: relative;
+}
+
+#player {
+  width: 100%;
+  border-radius: 12px;
+  background-color: #000;
+  box-shadow: var(--shadow-lg);
+  display: block;
+}
+
+/* Plyr player custom styling */
+.plyr {
+  border-radius: 12px;
+  overflow: hidden;
+
+  /* Override Plyr's CSS variables to completely disable hover backgrounds */
+  --plyr-video-control-background-hover: transparent !important;
+  --plyr-audio-control-background-hover: transparent !important;
+  --plyr-color-main: transparent !important;
+}
+
+.plyr__controls {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.plyr--video .plyr__controls {
+  color: #fff;
+}
+
+.plyr__control--overlaid {
+  background: var(--gradient-primary);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Remove hover effect on large play button - COMPLETE FREEZE */
+.plyr__control--overlaid:hover,
+.plyr__control--overlaid:focus,
+.plyr__control--overlaid:focus-visible {
+  background: var(--gradient-primary) !important;
+  background-color: var(--gradient-primary) !important;
+  background-image: none !important;
+  transform: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  opacity: 0.9 !important;
+  transition: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* Disable ALL animations, transitions, and transforms for Plyr controls */
+.plyr,
+.plyr *,
+.plyr__control,
+.plyr__control--overlaid,
+.plyr__controls,
+.plyr__controls *,
+.plyr__controls button,
+.plyr__controls button *,
+.plyr__controls input,
+.plyr__menu,
+.plyr__menu *,
+.plyr__tooltip,
+.plyr__progress,
+.plyr__volume {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Completely disable hover effects - using exact Plyr selectors for maximum specificity */
+.plyr--video .plyr__control:hover,
+.plyr--video .plyr__control:focus-visible,
+.plyr--video .plyr__control[aria-expanded=true],
+.plyr__control:hover,
+.plyr__control:focus,
+.plyr__controls button:hover,
+.plyr__controls button:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: inherit !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Specifically disable hover effects on caption, settings, and volume buttons */
+.plyr--video .plyr__controls [data-plyr='captions']:hover,
+.plyr--video .plyr__controls [data-plyr='captions']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='settings']:hover,
+.plyr--video .plyr__controls [data-plyr='settings']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='mute']:hover,
+.plyr--video .plyr__controls [data-plyr='mute']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='play']:hover,
+.plyr--video .plyr__controls [data-plyr='play']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='fullscreen']:hover,
+.plyr--video .plyr__controls [data-plyr='fullscreen']:focus-visible,
+.plyr__controls [data-plyr='captions']:hover,
+.plyr__controls [data-plyr='captions']:focus,
+.plyr__controls [data-plyr='settings']:hover,
+.plyr__controls [data-plyr='settings']:focus,
+.plyr__controls [data-plyr='mute']:hover,
+.plyr__controls [data-plyr='mute']:focus,
+.plyr__volume button:hover,
+.plyr__volume button:focus,
+.plyr__menu button:hover,
+.plyr__menu button:focus,
+.plyr__controls__item button:hover,
+.plyr__controls__item button:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  color: inherit !important;
+}
+
+/* Kill pseudo-elements on hover */
+.plyr__controls button:hover::before,
+.plyr__controls button:focus::before,
+.plyr__controls button:hover::after,
+.plyr__controls button:focus::after,
+.plyr__control:hover::before,
+.plyr__control:focus::before,
+.plyr__control:hover::after,
+.plyr__control:focus::after {
+  display: none !important;
+  opacity: 0 !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+/* Disable SVG icon animations inside controls */
+.plyr__controls button svg,
+.plyr__controls button svg *,
+.plyr__control svg,
+.plyr__control svg * {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.plyr--full-ui input[type=range] {
+  color: var(--cool-blue);
+}
+
+.plyr__menu__container {
+  background: rgba(0, 0, 0, 0.9) !important;
+  border-radius: 8px;
+  color: #fff !important;
+}
+
+/* Override Plyr's white menu background and ensure dark theme */
+.plyr__menu__container,
+.plyr__menu__container > div,
+.plyr__menu__container [role=menu] {
+  background: rgba(0, 0, 0, 0.9) !important;
+  color: #fff !important;
+}
+
+/* Disable white hover effects on menu items */
+.plyr__menu__container [role=menuitem]:hover,
+.plyr__menu__container [role=menuitemradio]:hover,
+.plyr__menu__container .plyr__control:hover,
+.plyr__menu__container button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+}
+
+/* ========================================
+   PARTICIPANTS LIST
+   ======================================== */
+
+.participants-container {
+  max-width: 800px;
+  margin: 2rem auto;
+}
+
+.participants-list {
+  list-style: none;
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.participant-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  background-color: var(--bg-card-hover);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.participant-item:last-child {
+  margin-bottom: 0;
+}
+
+.participant-item:hover {
+  background-color: #333;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.participant-name {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.host-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: var(--gradient-primary);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-left: 0.75rem;
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(65, 105, 225, 0.3);
+}
+
+.kick-button {
+  background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+}
+
+.kick-button:hover {
+  background: linear-gradient(135deg, #FF1744 0%, #DC143C 100%);
+}
+
+/* ========================================
+   SHARE LINK
+   ======================================== */
+
+.share-container {
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.share-container strong {
+  color: var(--text-primary);
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.share-input {
+  width: 100%;
+  background-color: var(--bg-black);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  cursor: text;
+}
+
+.share-input:focus {
+  border-color: var(--cool-blue);
+  box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+}
+
+/* ========================================
+   ROOM TITLE & HEADER
+   ======================================== */
+
+.room-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.room-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.room-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+/* ========================================
+   LINKS
+   ======================================== */
+
+a {
+  color: var(--cool-cyan);
+  text-decoration: none;
+  transition: color 0.2s ease;
+  font-weight: 500;
+}
+
+a:hover {
+  color: var(--cool-blue);
+  text-decoration: underline;
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.text-center {
+  text-align: center;
+}
+
+.text-gradient {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
+
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mt-4 { margin-top: 2rem; }
+
+.hidden { display: none !important; }
+
+/* ========================================
+   SCROLLBAR
+   ======================================== */
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-card);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bg-card-hover);
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 5%;
   }
-  a:hover {
-    color: #747bff;
+
+  h1 {
+    font-size: 2rem;
   }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .home-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .video-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-inline {
+    flex-direction: column;
+  }
+
+  .form-inline input {
+    width: 100%;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .user-info {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .action-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .action-card-icon {
+    width: 64px;
+    height: 64px;
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .screen {
+    padding: 1rem 0;
+  }
+
+  .auth-card {
+    margin: 2rem auto;
+    padding: 2rem 1.5rem;
+  }
+
   button {
-    background-color: #f9f9f9;
+    width: 100%;
+  }
+
+  .video-actions {
+    flex-direction: column;
+  }
+
+  .video-actions button {
+    width: 100%;
+  }
+
+  .action-card h3 {
+    font-size: 1.25rem;
   }
 }

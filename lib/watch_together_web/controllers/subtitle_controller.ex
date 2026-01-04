@@ -12,19 +12,21 @@ defmodule WatchTogetherWeb.SubtitleController do
 
   # POST /api/videos/:video_id/subtitles
   # Upload a subtitle file for a video
+  # Supports: .vtt, .srt, .ass, .ssa, .sub (automatically converted to .vtt)
   def create(conn, %{
         "video_id" => video_id,
         "language" => language,
         "label" => label,
         "file" => %Plug.Upload{} = file
       }) do
-    # Validate that the file is a .vtt file
+    # Validate subtitle file format
     ext = Path.extname(file.filename) |> String.downcase()
+    supported_formats = [".vtt", ".srt", ".ass", ".ssa", ".sub"]
 
-    if ext != ".vtt" do
+    if ext not in supported_formats do
       conn
       |> put_status(:bad_request)
-      |> json(%{error: "Only .vtt subtitle files are supported"})
+      |> json(%{error: "Unsupported subtitle format. Supported: #{Enum.join(supported_formats, ", ")}"})
     else
       case Media.create_subtitle_with_upload(video_id, file, language, label) do
         {:ok, subtitle} ->

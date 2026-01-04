@@ -10,6 +10,7 @@ defmodule WatchTogether.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
+      releases: releases(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader]
     ]
@@ -67,7 +68,10 @@ defmodule WatchTogether.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
       {:cors_plug, "~> 2.0"},
-      {:oban, "~> 2.18"}
+      {:oban, "~> 2.18"},
+      {:pbkdf2_elixir, "~> 2.0"},
+      {:google_api_drive, "~> 0.29"},
+      {:goth, "~> 1.4"}
     ]
   end
 
@@ -91,6 +95,16 @@ defmodule WatchTogether.MixProject do
         "phx.digest"
       ],
       precommit: ["compile --warning-as-errors", "deps.unlock --unused", "format", "test"]
+    ]
+  end
+
+  defp releases do
+    [
+      watch_together: [
+        include_executables_for: [:unix],
+        applications: [runtime_tools: :permanent],
+        steps: [:assemble, :tar]
+      ]
     ]
   end
 end

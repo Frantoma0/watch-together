@@ -1,18 +1,23 @@
 # priv/repo/seeds.exs
 
-alias WatchTogether.Repo
-alias WatchTogether.Accounts.User
+alias WatchTogether.Accounts
 
-# Проверяваме дали потребителят вече съществува
-if is_nil(Repo.get_by(User, email: "test@example.com")) do
-  # Ако не съществува (резултатът е nil), го създаваме
-  Repo.insert!(%User{
-    email: "test@example.com",
-    password_hash: "some_dummy_hash_for_now",
-    role: "user"
-  })
-  IO.puts "Test user created!"
-else
-  # Ако вече съществува, просто изписваме съобщение
-  IO.puts "Test user already exists. Skipping."
+# Create a test user
+# Email: test@example.com
+# Password: password123
+
+case Accounts.register_user(%{email: "test@example.com", password: "password123"}) do
+  {:ok, _user} ->
+    IO.puts("✅ Test user created!")
+    IO.puts("   Email: test@example.com")
+    IO.puts("   Password: password123")
+
+  {:error, %Ecto.Changeset{errors: errors}} ->
+    if Keyword.get(errors, :email) == {"has already been taken", [constraint: :unique, constraint_name: "users_email_index"]} do
+      IO.puts("ℹ️  Test user already exists.")
+      IO.puts("   Email: test@example.com")
+      IO.puts("   Password: password123")
+    else
+      IO.puts("❌ Error creating test user: #{inspect(errors)}")
+    end
 end

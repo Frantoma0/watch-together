@@ -20,12 +20,12 @@ defmodule WatchTogetherWeb.VideoController do
   # а не в Phoenix темплейт. Това премахва една от грешките.
 
   # ПРОМЯНА #3: Функцията create е изцяло преработена, за да връща JSON
-  def create(conn, %{"video" => %{"title" => title, "file" => %Plug.Upload{} = file}}) do
-    # Тази част остава същата
-    test_user = Repo.get_by!(User, email: "test@example.com")
+  def create(conn, %{"title" => title, "file" => %Plug.Upload{} = file}) do
+    # Use the authenticated user from conn.assigns
+    current_user = conn.assigns.current_user
     attrs = %{"title" => title}
 
-    case Media.create_video_with_upload(test_user, file, attrs) do
+    case Media.create_video_with_upload(current_user, file, attrs) do
       # При успех: връщаме статус 201 Created и данните за новото видео
       {:ok, video} ->
         # Queue transcode job in background
@@ -42,6 +42,57 @@ defmodule WatchTogetherWeb.VideoController do
         |> json(%{errors: changeset})
 
       # При друга грешка (напр. от файла): връщаме статус 400 Bad Request и съобщението
+      {:error, error_message} when is_binary(error_message) ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: error_message})
+    end
+  end
+
+  @doc """
+  Creates a video entry from a Google Drive share link.
+  Downloads the video locally for full sync support.
+  """
+  def create_from_google_drive(conn, %{"title" => title, "google_drive_url" => google_drive_url}) do
+    current_user = conn.assigns.current_user
+    attrs = %{"title" => title}
+
+    case Media.create_video_from_google_drive(current_user, google_drive_url, attrs) do
+      {:ok, video} ->
+        # Queue transcode job in background
+        Media.queue_transcode(video.id)
+
+        conn
+        |> put_status(:created)
+        |> json(%{data: video, message: "Video downloaded from Google Drive successfully!"})
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{errors: changeset})
+
+      {:error, error_message} when is_binary(error_message) ->
+        conn
+        |> put_status(:bad_request)
+        |> json(%{error: error_message})
+    end
+  end
+
+  @doc """
+  Deletes a video and all associated files.
+  """
+  def delete(conn, %{"id" => id}) do
+    case Media.delete_video(id) do
+      {:ok, _video} ->
+        conn
+        |> put_status(:ok)
+        |> json(%{message: "Video deleted successfully"})
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        conn
+        |> put_status(:unprocessable_entity)
+        |> json(%{errors: changeset})
+
       {:error, error_message} when is_binary(error_message) ->
         conn
         |> put_status(:bad_request)

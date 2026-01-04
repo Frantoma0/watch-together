@@ -1,51 +1,92 @@
-# Stage 1: build
-# ИЗПОЛЗВАМЕ ОФИЦИАЛНИЯ, СУПЕР СТАБИЛЕН ОБРАЗ
-ARG CACHE_BUSTER=1
-FROM elixir:1.15-alpine AS build
+# Find eligible builder and runner images on Docker Hub. We use Ubuntu/Debian
+# instead of Alpine to avoid DNS issues in production.
+ARG ELIXIR_VERSION=1.18.2
+ARG OTP_VERSION=27.2
+ARG DEBIAN_VERSION=bookworm-20241016-slim
 
-# Инсталираме нужните пакети за компилация и за Phoenix
-RUN apk add --no-cache build-base git nodejs npm
+ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
+ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 
-# Инсталираме инсталатора на Phoenix
-RUN mix local.hex --force && mix local.rebar --force
-RUN mix archive.install hex phx_new --force
+FROM ${BUILDER_IMAGE} as builder
 
+# Install build dependencies
+RUN apt-get update -y && apt-get install -y build-essential git curl \
+    && apt-get clean && rm -f /var/lib/apt/lists/*_*
+
+# Install Node.js for frontend assets
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
+    apt-get clean && rm -f /var/lib/apt/lists/*_*
+
+# Prepare build dir
 WORKDIR /app
 
-# Копираме само файловете за зависимостите, за да използваме кеша на Docker
+# Install hex + rebar
+RUN mix local.hex --force && \
+    mix local.rebar --force
+
+# Set build ENV
+ENV MIX_ENV="prod"
+
+# Install mix dependencies
 COPY mix.exs mix.lock ./
-RUN mix deps.get --only prod
+RUN mix deps.get --only $MIX_ENV
+RUN mkdir config
 
-# ВТОРА СТЪПКА: Копираме целия код, включително config
-RUN echo "Busting cache with value: ${CACHE_BUSTER}"
-COPY . .
+# Copy compile-time config files before we compile dependencies
+# to ensure any relevant config change will trigger the dependencies
+# to be re-compiled.
+COPY config/config.exs config/${MIX_ENV}.exs config/
+RUN mix deps.compile
 
-# ТРЕТА СТЪПКА: Изпълняваме deps.get отново, за да синхронизираме всичко
-RUN mix deps.get
+COPY priv priv
+COPY lib lib
 
-# Компилираме проекта
-#RUN mix compile
+# Compile the release
+RUN mix compile
 
+# Build frontend assets
+COPY frontend frontend
+WORKDIR /app/frontend
+RUN npm install
+RUN npm run build
 
-# Stage 2: runtime
-# ИЗПОЛЗВАМЕ СЪЩИЯ СТАБИЛЕН ОБРАЗ
-FROM elixir:1.15-alpine AS app
-
-# Инсталираме само нужните неща за работа, не за компилация
-RUN apk add --no-cache openssl ncurses-libs git inotify-tools ffmpeg
-
+# Changes to config/runtime.exs don't require recompiling the code
 WORKDIR /app
+COPY config/runtime.exs config/
 
-# Копираме компилираното приложение от 'build' етапа
-COPY --from=build /app /app
-COPY --from=build /root/.mix /root/.mix
+COPY rel rel
+RUN mix release
 
+# Start a new build stage so that the final image will only contain
+# the compiled release and other runtime necessities
+FROM ${RUNNER_IMAGE}
 
-# Задаваме променливи на средата
-ENV MIX_ENV=dev
-ENV PORT=4000
+# Install runtime dependencies including FFmpeg for video processing
+RUN apt-get update -y && \
+  apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates ffmpeg \
+  && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
-EXPOSE 4000
+# Set the locale
+RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
 
-# Тази команда ще бъде презаписана от docker-compose.yml, но е добра практика да я има
-CMD ["mix", "phx.server"]
+ENV LANG en_US.UTF-8
+ENV LANGUAGE en_US:en
+ENV LC_ALL en_US.UTF-8
+
+WORKDIR "/app"
+RUN chown nobody /app
+
+# Set runner ENV
+ENV MIX_ENV="prod"
+
+# Only copy the final release from the build stage
+COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/watch_together ./
+
+# Create uploads directories
+RUN mkdir -p /data/uploads/videos /data/uploads/subtitles && \
+    chown -R nobody:root /data
+
+USER nobody
+
+CMD ["/app/bin/server"]

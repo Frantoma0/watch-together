@@ -1,0 +1,37 @@
+==========================================================
+LOGO PLACEMENT INSTRUCTIONS
+==========================================================
+
+To add your custom logo to the WatchTogether application:
+
+1. Place your logo file in this directory:
+   /frontend/public/logo.svg
+
+2. The logo should be:
+   - SVG format (recommended for crisp scaling and glow effects)
+   - Alternatively: PNG format with transparency
+   - Approximately 200-400px wide
+   - High resolution for crisp display
+   - Works best with light/bright colors that stand out on dark backgrounds
+
+3. The application will automatically:
+   - Display your logo in the header on all screens
+   - Add a beautiful multi-layered glow effect (cyan → blue → purple)
+   - Intensify the glow on hover for interactive feedback
+   - Fall back to the gradient text logo if logo.svg is not found
+   - Scale the logo to 48px height while maintaining aspect ratio
+
+4. Glow Effect Details:
+   - The CSS applies 3 layers of drop-shadow/text-shadow
+   - Colors: Cyan (#00CED1), Blue (#4169E1), Purple (#8B008B)
+   - Creates a "backlight" halo effect
+   - Makes dark logo elements stand out against black background
+   - Hover effect intensifies the glow for visual feedback
+
+5. After adding the logo:
+   - Restart the Vite dev server (Ctrl+C and run 'npm run dev' again)
+   - Hard refresh your browser (Ctrl+Shift+R)
+
+Note: If you don't add a logo.svg file, the app will display
+"WATCH TOGETHER" in a beautiful gradient text with glow instead.
+==========================================================
