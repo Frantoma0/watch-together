@@ -104,6 +104,10 @@ async function showHomeScreenAuthenticated() {
   currentRoomId = null;
   isHost = false;
 
+  // Reset join button state so user can join another room
+  joinRoomBtn.disabled = false;
+  joinRoomBtn.innerText = 'Join Room';
+
   // Hide all other screens
   authScreen.style.display = 'none';
   watchScreen.style.display = 'none';
