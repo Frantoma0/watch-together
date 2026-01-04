@@ -819,13 +819,31 @@ form {
 .plyr__volume button:hover,
 .plyr__volume button:focus,
 .plyr__menu button:hover,
-.plyr__menu button:focus {
+.plyr__menu button:focus,
+.plyr__controls__item button:hover,
+.plyr__controls__item button:focus {
   background: transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
   transform: none !important;
   box-shadow: none !important;
   opacity: 1 !important;
   filter: none !important;
+}
+
+/* Kill pseudo-elements on hover */
+.plyr__controls button:hover::before,
+.plyr__controls button:focus::before,
+.plyr__controls button:hover::after,
+.plyr__controls button:focus::after,
+.plyr__control:hover::before,
+.plyr__control:focus::before,
+.plyr__control:hover::after,
+.plyr__control:focus::after {
+  display: none !important;
+  opacity: 0 !important;
+  background: none !important;
+  background-image: none !important;
 }
 
 /* Disable SVG icon animations inside controls */
