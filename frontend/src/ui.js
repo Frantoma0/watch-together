@@ -195,15 +195,23 @@ export function updateParticipantList(members, isHost, currentUserId, kickCallba
 
     // Add kick button if current user is host and this is not the current user
     if (isHost && member.user_id !== currentUserId) {
+      console.log('[UI] Creating kick button for user:', member.email, member.user_id);
       const kickBtn = document.createElement('button');
       kickBtn.innerText = 'Kick';
       kickBtn.className = 'kick-button';
       kickBtn.onclick = () => {
+        console.log('[UI] Kick button clicked for user:', member.email, member.user_id);
         if (confirm(`Are you sure you want to kick ${member.email}?`)) {
+          console.log('[UI] User confirmed kick, calling kickCallback');
           kickCallback(member.user_id);
+        } else {
+          console.log('[UI] User cancelled kick');
         }
       };
       li.appendChild(kickBtn);
+      console.log('[UI] Kick button appended to list item');
+    } else {
+      console.log('[UI] NOT creating kick button - isHost:', isHost, 'isSelf:', member.user_id === currentUserId);
     }
 
     participantsList.appendChild(li);
