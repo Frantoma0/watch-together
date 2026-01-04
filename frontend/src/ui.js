@@ -30,9 +30,11 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
     const subtitlesResponse = await api.getSubtitles(id);
     const subtitles = subtitlesResponse.data;
 
+    console.log(`[Subtitles] Found ${subtitles.length} subtitle track(s) for video ${id}:`, subtitles);
+
     subtitles.forEach((subtitle, index) => {
       const track = document.createElement('track');
-      track.kind = 'subtitles';
+      track.kind = 'captions'; // Changed from 'subtitles' to 'captions' for better Plyr support
       track.label = subtitle.label;
       track.srclang = subtitle.language;
       track.src = subtitle.storage_path;
@@ -43,9 +45,13 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
       }
 
       player.appendChild(track);
+      console.log(`[Subtitles] Added track: ${subtitle.label} (${subtitle.language}) - ${subtitle.storage_path}`);
     });
+
+    // Log all tracks on the video element
+    console.log(`[Subtitles] Video element now has ${player.querySelectorAll('track').length} track(s)`);
   } catch (error) {
-    console.warn('Could not load subtitles:', error);
+    console.error('[Subtitles] Error loading subtitles:', error);
   }
 
   // Determine which video source to use

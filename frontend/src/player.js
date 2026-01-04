@@ -108,13 +108,23 @@ function initPlyr(videoElement) {
   // Auto-enable first subtitle track when available
   plyrInstance.on('ready', () => {
     const tracks = videoElement.textTracks;
+    console.log(`[Plyr] Player ready. Text tracks available: ${tracks.length}`);
+
+    for (let i = 0; i < tracks.length; i++) {
+      console.log(`[Plyr] Track ${i}: ${tracks[i].label} (${tracks[i].language}) - kind: ${tracks[i].kind}`);
+    }
+
     if (tracks.length > 0) {
       // Enable first track by default
       tracks[0].mode = 'showing';
       plyrInstance.currentTrack = 0;
+      console.log(`[Plyr] Enabled first track: ${tracks[0].label}`);
+    } else {
+      console.warn('[Plyr] No subtitle tracks found!');
     }
   });
 
+  console.log('[Plyr] Plyr instance created successfully');
   return plyrInstance;
 }
 
