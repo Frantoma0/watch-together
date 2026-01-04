@@ -25,6 +25,29 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
   const existingTracks = player.querySelectorAll('track');
   existingTracks.forEach(track => track.remove());
 
+  // Load and add subtitles BEFORE initializing player
+  try {
+    const subtitlesResponse = await api.getSubtitles(id);
+    const subtitles = subtitlesResponse.data;
+
+    subtitles.forEach((subtitle, index) => {
+      const track = document.createElement('track');
+      track.kind = 'subtitles';
+      track.label = subtitle.label;
+      track.srclang = subtitle.language;
+      track.src = subtitle.storage_path;
+
+      // Set first subtitle as default
+      if (index === 0) {
+        track.default = true;
+      }
+
+      player.appendChild(track);
+    });
+  } catch (error) {
+    console.warn('Could not load subtitles:', error);
+  }
+
   // Determine which video source to use
   let videoUrl;
   if (status === 'ready' && manifest_path) {
@@ -40,31 +63,8 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
     }
   }
 
-  // Initialize player with HLS support
+  // Initialize player AFTER subtitles are added
   initializePlayer(player, videoUrl);
-
-  // Load and add subtitles
-  try {
-    const subtitlesResponse = await api.getSubtitles(id);
-    const subtitles = subtitlesResponse.data;
-
-    subtitles.forEach((subtitle, index) => {
-      const track = document.createElement('track');
-      track.kind = 'subtitles';
-      track.label = subtitle.label;
-      track.srclang = subtitle.language;
-      track.src = subtitle.storage_path; // Relative URL - works through Vite proxy!
-
-      // Set first subtitle as default
-      if (index === 0) {
-        track.default = true;
-      }
-
-      player.appendChild(track);
-    });
-  } catch (error) {
-    console.warn('Could not load subtitles:', error);
-  }
 }
 
 export function displayShareLink(roomId, video) {
