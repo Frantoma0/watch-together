@@ -150,16 +150,22 @@ async function showHomeScreenAuthenticated() {
 function setupVideoEventListeners(channel) {
     player.addEventListener("play", () => {
         if (isSyncing) { isSyncing = false; return; }
+        // Don't push if channel is disconnected
+        if (!socket.getChannel()) return;
         // Any user can control playback now!
         socket.push("play", { time: player.currentTime });
     });
     player.addEventListener("pause", () => {
         if (isSyncing) { isSyncing = false; return; }
+        // Don't push if channel is disconnected
+        if (!socket.getChannel()) return;
         // Any user can control playback now!
         socket.push("pause", { time: player.currentTime });
     });
     player.addEventListener("seeked", () => {
         if (isSyncing) { isSyncing = false; return; }
+        // Don't push if channel is disconnected
+        if (!socket.getChannel()) return;
         // Any user can control playback now!
         socket.push("seek", { time: player.currentTime });
     });
