@@ -99,18 +99,12 @@ async function showHomeScreenAuthenticated() {
   console.log('[Navigation] ===== showHomeScreenAuthenticated START =====');
   console.log('[Navigation] Navigating to home screen, disconnecting from room...');
 
-  // Pause and mute the video (will be properly cleaned up when joining next room)
-  if (player) {
-    console.log('[Navigation] Pausing video...');
-    // Set isSyncing to prevent pause event from pushing to disconnected channel
-    isSyncing = true;
-    player.pause();
-    player.muted = true;
-    player.currentTime = 0;
-  }
-
-  // Disconnect from any active room channel
+  // Disconnect from any active room channel first
   socket.disconnectFromChannel();
+
+  // Destroy the player completely to ensure clean state for next room
+  console.log('[Navigation] Destroying player...');
+  playerModule.destroyPlayer();
 
   // Reset room state
   currentRoomId = null;
