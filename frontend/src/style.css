@@ -804,17 +804,33 @@ form {
   box-shadow: none !important;
 }
 
-/* Completely disable hover effects */
+/* Completely disable hover effects - using exact Plyr selectors for maximum specificity */
+.plyr--video .plyr__control:hover,
+.plyr--video .plyr__control:focus-visible,
+.plyr--video .plyr__control[aria-expanded=true],
 .plyr__control:hover,
 .plyr__control:focus,
 .plyr__controls button:hover,
 .plyr__controls button:focus {
   background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: inherit !important;
   transform: none !important;
   box-shadow: none !important;
 }
 
 /* Specifically disable hover effects on caption, settings, and volume buttons */
+.plyr--video .plyr__controls [data-plyr='captions']:hover,
+.plyr--video .plyr__controls [data-plyr='captions']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='settings']:hover,
+.plyr--video .plyr__controls [data-plyr='settings']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='mute']:hover,
+.plyr--video .plyr__controls [data-plyr='mute']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='play']:hover,
+.plyr--video .plyr__controls [data-plyr='play']:focus-visible,
+.plyr--video .plyr__controls [data-plyr='fullscreen']:hover,
+.plyr--video .plyr__controls [data-plyr='fullscreen']:focus-visible,
 .plyr__controls [data-plyr='captions']:hover,
 .plyr__controls [data-plyr='captions']:focus,
 .plyr__controls [data-plyr='settings']:hover,
@@ -834,6 +850,7 @@ form {
   box-shadow: none !important;
   opacity: 1 !important;
   filter: none !important;
+  color: inherit !important;
 }
 
 /* Kill pseudo-elements on hover */
