@@ -538,9 +538,11 @@ videoList.addEventListener('click', async (e) => {
 
                 // Show host controls if applicable
                 ui.showHostControls(isHost);
+
+                // Set up event listeners AFTER channel is fully joined
+                setupChannelEventListeners(channel);
+                setupVideoEventListeners(channel);
             });
-            setupChannelEventListeners(channel);
-            setupVideoEventListeners(channel);
         } catch (error) {
             alert('Could not create room. See console for details.');
             console.error(error);
@@ -574,9 +576,11 @@ joinRoomBtn.addEventListener('click', async () => {
 
             // Show host controls if applicable
             ui.showHostControls(isHost);
+
+            // Set up event listeners AFTER channel is fully joined
+            setupChannelEventListeners(channel);
+            setupVideoEventListeners(channel);
         });
-        setupChannelEventListeners(channel);
-        setupVideoEventListeners(channel);
     } catch (error) {
         alert('Could not join room. Invalid code or server error.');
         console.error(error);
