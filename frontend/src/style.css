@@ -895,8 +895,26 @@ form {
 }
 
 .plyr__menu__container {
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.9) !important;
   border-radius: 8px;
+  color: #fff !important;
+}
+
+/* Override Plyr's white menu background and ensure dark theme */
+.plyr__menu__container,
+.plyr__menu__container > div,
+.plyr__menu__container [role=menu] {
+  background: rgba(0, 0, 0, 0.9) !important;
+  color: #fff !important;
+}
+
+/* Disable white hover effects on menu items */
+.plyr__menu__container [role=menuitem]:hover,
+.plyr__menu__container [role=menuitemradio]:hover,
+.plyr__menu__container .plyr__control:hover,
+.plyr__menu__container button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
 }
 
 /* ========================================
