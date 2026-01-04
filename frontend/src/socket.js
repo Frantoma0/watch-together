@@ -85,3 +85,22 @@ export function kickUser(userId) {
     console.error('[Socket] No channel available to send kick command');
   }
 }
+
+// Disconnect from the current channel and socket
+export function disconnectFromChannel() {
+  console.log('[Socket] Disconnecting from channel...');
+
+  if (channel) {
+    console.log('[Socket] Leaving channel...');
+    channel.leave();
+    channel = null;
+  }
+
+  if (currentSocket) {
+    console.log('[Socket] Disconnecting socket...');
+    currentSocket.disconnect();
+    currentSocket = null;
+  }
+
+  console.log('[Socket] Disconnected successfully');
+}

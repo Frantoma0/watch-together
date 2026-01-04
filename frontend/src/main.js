@@ -95,6 +95,15 @@ function showAuthScreen() {
 }
 
 async function showHomeScreenAuthenticated() {
+  console.log('[Navigation] Navigating to home screen, disconnecting from room...');
+
+  // Disconnect from any active room channel
+  socket.disconnectFromChannel();
+
+  // Reset room state
+  currentRoomId = null;
+  isHost = false;
+
   // Hide all other screens
   authScreen.style.display = 'none';
   watchScreen.style.display = 'none';
