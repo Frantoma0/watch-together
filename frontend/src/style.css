@@ -809,6 +809,36 @@ form {
   box-shadow: none !important;
 }
 
+/* Specifically disable hover effects on caption, settings, and volume buttons */
+.plyr__controls [data-plyr='captions']:hover,
+.plyr__controls [data-plyr='captions']:focus,
+.plyr__controls [data-plyr='settings']:hover,
+.plyr__controls [data-plyr='settings']:focus,
+.plyr__controls [data-plyr='mute']:hover,
+.plyr__controls [data-plyr='mute']:focus,
+.plyr__volume button:hover,
+.plyr__volume button:focus,
+.plyr__menu button:hover,
+.plyr__menu button:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Disable SVG icon animations inside controls */
+.plyr__controls button svg,
+.plyr__controls button svg *,
+.plyr__control svg,
+.plyr__control svg * {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
 .plyr--full-ui input[type=range] {
   color: var(--cool-blue);
 }
