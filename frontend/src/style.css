@@ -775,6 +775,19 @@ form {
   background: var(--gradient-warm);
 }
 
+/* Disable ALL animations and transitions for Plyr controls */
+.plyr *,
+.plyr__control,
+.plyr__controls button,
+.plyr__controls input,
+.plyr__menu,
+.plyr__tooltip {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Simple hover state without animation */
 .plyr__control:hover {
   background: rgba(65, 105, 225, 0.3);
 }
