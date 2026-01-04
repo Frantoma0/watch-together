@@ -12,16 +12,25 @@ let plyrInstance = null;
  * @param {string} videoUrl - The video URL (can be .m3u8 or regular video)
  */
 export function initializePlayer(videoElement, videoUrl) {
+  console.log('[Player] Initializing player with URL:', videoUrl);
+
   // Clean up existing instances
   if (plyrInstance) {
+    console.log('[Player] Destroying existing Plyr instance');
     plyrInstance.destroy();
     plyrInstance = null;
   }
 
   if (hlsInstance) {
+    console.log('[Player] Destroying existing HLS instance');
     hlsInstance.destroy();
     hlsInstance = null;
   }
+
+  // Reset video element to clean state
+  videoElement.removeAttribute('src');
+  videoElement.load();
+  console.log('[Player] Video element reset');
 
   // Check if it's an HLS manifest
   if (videoUrl.endsWith('.m3u8')) {
