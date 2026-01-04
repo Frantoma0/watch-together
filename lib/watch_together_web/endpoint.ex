@@ -19,7 +19,12 @@ defmodule WatchTogetherWeb.Endpoint do
 
   # --- PLUG PIPELINE ---
   # Apply CORS early so static files (uploads) are served with CORS headers.
-  plug CORSPlug, origin: ["http://localhost:5173"]
+  # Allow localhost for development and Cloudflare tunnel for public access
+  plug CORSPlug, origin: [
+    "http://localhost:5173",
+    "https://officers-bosnia-mechanisms-budget.trycloudflare.com",
+    ~r/https:\/\/.*\.trycloudflare\.com$/  # Allow any trycloudflare.com subdomain
+  ]
 
   # Serve uploaded files from priv/static/uploads
   plug Plug.Static,
