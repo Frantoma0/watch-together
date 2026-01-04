@@ -96,6 +96,7 @@ function showAuthScreen() {
 }
 
 async function showHomeScreenAuthenticated() {
+  console.log('[Navigation] ===== showHomeScreenAuthenticated START =====');
   console.log('[Navigation] Navigating to home screen, disconnecting from room...');
 
   // Pause and mute the video (will be properly cleaned up when joining next room)
@@ -123,6 +124,7 @@ async function showHomeScreenAuthenticated() {
 
   // Show home screen
   homeScreen.style.display = 'block';
+  console.log('[Navigation] Screen states - auth:', authScreen.style.display, 'home:', homeScreen.style.display, 'watch:', watchScreen.style.display);
 
   const user = auth.getUser();
   if (user) {

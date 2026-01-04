@@ -17,9 +17,12 @@ export function showHomeScreen() {
 }
 
 export async function showWatchScreen({ id, title, storage_path, manifest_path, status, storage_type, google_drive_url }) {
+  console.log('[UI] ===== showWatchScreen START =====');
+  console.log('[UI] Showing watch screen for:', title);
   homeScreen.style.display = 'none';
   watchScreen.style.display = 'block';
   roomTitle.innerText = `Now Watching: ${title}`;
+  console.log('[UI] Screen states - home:', homeScreen.style.display, 'watch:', watchScreen.style.display);
 
   // Clear existing subtitle tracks
   const existingTracks = player.querySelectorAll('track');
@@ -71,6 +74,7 @@ export async function showWatchScreen({ id, title, storage_path, manifest_path, 
 
   // Initialize player AFTER subtitles are added
   initializePlayer(player, videoUrl);
+  console.log('[UI] ===== showWatchScreen END =====');
 }
 
 export function displayShareLink(roomId, video) {
