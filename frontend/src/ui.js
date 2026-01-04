@@ -153,14 +153,22 @@ export function updateVideoList(videos) {
 }
 
 export function updateParticipantList(members, isHost, currentUserId, kickCallback) {
-  if (!participantsList) return;
+  console.log('[UI] updateParticipantList called with:', { members, isHost, currentUserId });
+
+  if (!participantsList) {
+    console.error('[UI] participantsList element not found!');
+    return;
+  }
 
   participantsList.innerHTML = '';
 
-  if (members.length === 0) {
+  if (!members || members.length === 0) {
+    console.log('[UI] No members to display');
     participantsList.innerHTML = '<li class="participant-item text-center">No participants yet</li>';
     return;
   }
+
+  console.log('[UI] Rendering', members.length, 'participants');
 
   members.forEach(member => {
     const li = document.createElement('li');

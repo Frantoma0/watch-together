@@ -178,14 +178,25 @@ function setupChannelEventListeners(channel) {
 }
 
 async function loadRoomMembers() {
-    if (!currentRoomId) return;
+    if (!currentRoomId) {
+        console.log('[Participants] No currentRoomId, skipping load');
+        return;
+    }
+
+    console.log('[Participants] Loading room members for room:', currentRoomId);
 
     try {
         const response = await api.getRoomMembers(currentRoomId);
+        console.log('[Participants] Got response:', response);
+        console.log('[Participants] Members data:', response.data);
+
         const currentUser = auth.getUser();
+        console.log('[Participants] Current user:', currentUser);
+        console.log('[Participants] isHost:', isHost);
+
         ui.updateParticipantList(response.data, isHost, currentUser ? currentUser.id : null, handleKickUser);
     } catch (error) {
-        console.error("Failed to load room members:", error);
+        console.error("[Participants] Failed to load room members:", error);
     }
 }
 
