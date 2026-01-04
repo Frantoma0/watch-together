@@ -775,21 +775,34 @@ form {
   background: var(--gradient-warm);
 }
 
-/* Disable ALL animations and transitions for Plyr controls */
+/* Disable ALL animations, transitions, and transforms for Plyr controls */
+.plyr,
 .plyr *,
 .plyr__control,
+.plyr__controls,
+.plyr__controls *,
 .plyr__controls button,
+.plyr__controls button *,
 .plyr__controls input,
 .plyr__menu,
-.plyr__tooltip {
+.plyr__menu *,
+.plyr__tooltip,
+.plyr__progress,
+.plyr__volume {
   transition: none !important;
   animation: none !important;
   transform: none !important;
+  box-shadow: none !important;
 }
 
-/* Simple hover state without animation */
-.plyr__control:hover {
-  background: rgba(65, 105, 225, 0.3);
+/* Completely disable hover effects */
+.plyr__control:hover,
+.plyr__control:focus,
+.plyr__controls button:hover,
+.plyr__controls button:focus {
+  background: transparent !important;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .plyr--full-ui input[type=range] {
