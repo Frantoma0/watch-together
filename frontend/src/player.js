@@ -31,10 +31,9 @@ export function initializePlayer(videoElement, videoUrl) {
   console.log('[Player] Resetting video element state');
   videoElement.pause();
   videoElement.removeAttribute('src');
-  // Remove all source elements that might exist
-  while (videoElement.firstChild) {
-    videoElement.removeChild(videoElement.firstChild);
-  }
+  // Remove only <source> elements, but preserve <track> elements (subtitles)
+  const sources = videoElement.querySelectorAll('source');
+  sources.forEach(source => source.remove());
   videoElement.load();
 
   console.log('[Player] Ready to initialize with new source');
