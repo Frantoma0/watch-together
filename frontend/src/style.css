@@ -771,8 +771,12 @@ form {
   border: 2px solid rgba(255, 255, 255, 0.5);
 }
 
-.plyr__control--overlaid:hover {
-  background: var(--gradient-warm);
+/* Remove hover effect on large play button */
+.plyr__control--overlaid:hover,
+.plyr__control--overlaid:focus {
+  background: var(--gradient-primary) !important;
+  transform: none !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
 }
 
 /* Disable ALL animations, transitions, and transforms for Plyr controls */
