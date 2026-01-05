@@ -1,15 +1,3 @@
----
-title: "WatchTogether - Пълна Техническа Документация"
-author: "WatchTogether Development Team"
-date: "Януари 2026"
-geometry: margin=2cm
-toc: true
-toc-depth: 3
-numbersections: true
----
-
-\newpage
-
 # РЕЗЮМЕ НА ПРОЕКТА
 
 ## Обща информация
