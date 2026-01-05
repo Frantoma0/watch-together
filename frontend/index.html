@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchTogether - Watch videos together in sync</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+
+
+</head>
+
+<body>
+
+    <!-- ====================================================== -->
+
+    <!-- AUTH SCREEN: LOGIN/REGISTER -->
+
+    <!-- ====================================================== -->
+
+    <div id="auth-screen" class="screen" style="display: none;">
+      <div class="container">
+        <!-- Logo / Brand -->
+        <div class="text-center mb-4">
+          <img src="/logo.svg" alt="WatchTogether" class="logo" id="logo-image" onerror="this.style.display='none'">
+        </div>
+
+ 
+
+        <!-- Login Form -->
+
+        <div id="login-form-container" class="auth-card card">
+
+          <h2>Welcome Back</h2>
+
+          <form id="login-form">
+
+            <input type="email" id="login-email" placeholder="Email address" required autocomplete="email">
+
+            <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+
+            <button type="submit" class="button-large">Sign In</button>
+
+            <p class="mt-3">
+
+              New to WatchTogether? <a href="#" id="show-register">Sign up now</a>
+
+            </p>
+
+          </form>
+
+        </div>
+
+ 
+
+        <!-- Register Form -->
+
+        <div id="register-form-container" class="auth-card card" style="display: none;">
+
+          <h2>Create Account</h2>
+
+          <form id="register-form">
+
+            <input type="email" id="register-email" placeholder="Email address" required autocomplete="email">
+
+            <input type="password" id="register-password" placeholder="Password (min 6 characters)" required autocomplete="new-password">
+
+            <button type="submit" class="button-large">Sign Up</button>
+
+            <p class="mt-3">
+
+              Already have an account? <a href="#" id="show-login">Sign in</a>
+
+            </p>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </div>
+
+ 
+
+    <!-- ====================================================== -->
+
+    <!-- HOME SCREEN: ICON-BASED DASHBOARD -->
+
+    <!-- ====================================================== -->
+
+    <div id="home-screen" class="screen" style="display: none;">
+
+      <div class="container">
+
+        <!-- Header with Logo and User Info -->
+
+        <div class="header">
+
+          <div class="logo-container clickable" id="home-logo">
+            <img src="/logo.svg" alt="WatchTogether" class="logo" onerror="this.style.display='none'">
+
+          </div>
+
+          <div class="user-info" id="user-info">
+
+            <span class="user-email" id="user-email"></span>
+
+            <button id="logout-btn" class="button-secondary button-small">Sign Out</button>
+
+          </div>
+
+        </div>
+
+ 
+
+        <!-- Icon-Based Action Grid -->
+
+        <div class="home-grid">
+
+          <!-- Join Room Card -->
+
+          <div class="action-card" id="join-card">
+
+            <div class="action-card-icon">
+
+              🚪
+
+            </div>
+
+            <div class="action-card-content">
+
+              <h3>Join a Room</h3>
+
+              <p>Enter a room code to join an existing watch party</p>
+
+ 
+
+              <div class="action-card-expanded">
+
+                <div style="text-align: left;">
+
+                  <input type="text" id="room-code-input" placeholder="Enter room code" style="margin-bottom: 0.5rem;">
+
+                  <button id="join-room-btn" class="button-large" style="width: 100%;">Join Now</button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+ 
+
+          <!-- Upload Video Card -->
+
+          <div class="action-card" id="upload-card">
+
+            <div class="action-card-icon secondary">
+
+              📤
+
+            </div>
+
+            <div class="action-card-content">
+
+              <h3>Upload Video</h3>
+
+              <p>Upload a video from your device to create a room</p>
+
+ 
+
+              <div class="action-card-expanded">
+
+                <form id="upload-form" style="text-align: left;">
+
+                  <input type="text" name="title" placeholder="Video Title" required>
+
+                  <input type="file" name="file" accept="video/*" required>
+
+                  <button type="submit" class="button-large" style="width: 100%;">Upload</button>
+                   <!-- Upload Progress Bar -->
+                   <div id="upload-progress-container" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                      <div id="upload-progress-bar" class="progress-bar-fill"></div>
+                    </div>
+                    <div id="upload-progress-text" class="progress-text">0%</div>
+                  </div>
+                </form>
+
+              </div>
+
+            </div>
+
+          </div>
+
+ 
+
+          <!-- Google Drive Card -->
+
+          <div class="action-card" id="gdrive-card">
+
+            <div class="action-card-icon tertiary">
+
+              ☁️
+
+            </div>
+
+            <div class="action-card-content">
+
+              <h3>Google Drive</h3>
+
+              <p>Add a video from your Google Drive</p>
+
+ 
+
+              <div class="action-card-expanded">
+
+                <div style="text-align: left;">
+
+                  <input type="text" id="gdrive-title" placeholder="Video Title" required>
+
+                  <input type="text" id="gdrive-url" placeholder="Google Drive Share Link" required>
+
+                  <button id="add-gdrive-btn" class="button-large" style="width: 100%;">Add Video</button>
+                   <!-- Google Drive Progress -->
+                   <div id="gdrive-progress-container" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                      <div id="gdrive-progress-bar" class="progress-bar-fill gdrive-progress-animation"></div>
+                    </div>
+                    <div id="gdrive-progress-text" class="progress-text">Adding video...</div>
+                  </div>
+                  <p class="form-hint" style="margin-top: 0.75rem;">
+
+                    💡 Right-click video → Get link → "Anyone with the link"
+
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+ 
+
+        <!-- Your Videos Section (Initially Hidden) -->
+
+        <div id="videos-section" style="margin-top: 4rem;">
+
+          <h2 class="text-center">Your Videos</h2>
+
+          <ul id="video-list" class="video-grid">
+
+            <!-- Videos will be populated here by JavaScript -->
+
+          </ul>
+
+        </div>
+
+      </div>
+
+    </div>
+
+ 
+
+    <!-- ====================================================== -->
+
+    <!-- WATCH SCREEN: VIDEO PLAYER -->
+
+    <!-- ====================================================== -->
+
+    <div id="watch-screen" class="screen" style="display: none;">
+
+      <div class="container">
+
+        <!-- Header -->
+
+        <div class="header">
+          <div class="logo-container clickable" id="watch-logo">
+
+            <img src="/logo.svg" alt="WatchTogether" class="logo" onerror="this.style.display='none'">
+          </div>
+
+        </div>
+
+ 
+
+        <!-- Room Info -->
+
+        <div class="room-header">
+
+          <h1 id="room-title" class="room-title">
+
+            Now Watching
+
+            <span id="host-indicator" class="host-badge" style="display: none;">HOST</span>
+
+          </h1>
+
+        </div>
+
+ 
+
+        <!-- Share Link -->
+
+        <div id="share-link-container" class="share-container"></div>
+
+ 
+
+        <!-- Video Player -->
+
+        <div class="player-container">
+
+          <video id="player" crossorigin="anonymous"></video>
+
+
+        </div>
+
+ 
+
+        <!-- Participants -->
+
+        <div class="participants-container">
+
+          <h3 class="text-center">Room Participants</h3>
+
+          <ul id="participants-list" class="participants-list">
+
+            <!-- Participants will be populated here -->
+
+          </ul>
+
+        </div>
+
+      </div>
+
+    </div>
+
+ 
+
+    <script type="module" src="/src/main.js"></script>
+
+    <script>
+
+      // Toggle expandable action cards on click
+
+      document.addEventListener('DOMContentLoaded', () => {
+
+        const cards = document.querySelectorAll('.action-card');
+
+        // Global mouse tracking for anticipatory light effect
+
+        document.addEventListener('mousemove', (e) => {
+
+        cards.forEach(card => {
+
+          const rect = card.getBoundingClientRect();
+
+          const mouseX = e.clientX;
+
+          const mouseY = e.clientY;
+
+
+
+          // Calculate distance to card
+
+          const distanceThreshold = 200; // Show light when within 200px
+
+
+
+          // Find closest point on card to mouse
+
+          const closestX = Math.max(rect.left, Math.min(mouseX, rect.right));
+
+          const closestY = Math.max(rect.top, Math.min(mouseY, rect.bottom));
+
+
+
+          const distance = Math.sqrt(
+
+            Math.pow(mouseX - closestX, 2) +
+
+            Math.pow(mouseY - closestY, 2)
+
+          );
+
+
+
+          // Show light if mouse is near
+
+          if (distance < distanceThreshold) {
+
+            card.classList.add('mouse-near');
+
+
+
+            // Position light at closest edge point
+
+            const x = closestX - rect.left;
+
+            const y = closestY - rect.top;
+
+
+
+            card.style.setProperty('--mouse-x', `${x}px`);
+
+            card.style.setProperty('--mouse-y', `${y}px`);
+
+          } else {
+
+            card.classList.remove('mouse-near');
+
+          }
+
+        });
+
+        });
+
+
+
+        // Click to expand
+
+        cards.forEach(card => {
+
+ 
+
+          // Click to expand
+
+          card.addEventListener('click', (e) => {
+
+            // Don't toggle if clicking inside the expanded content
+
+            if (e.target.closest('.action-card-expanded')) return;
+
+ 
+
+            // Close other cards
+
+            cards.forEach(c => {
+
+              if (c !== card) c.classList.remove('expanded');
+
+            });
+
+ 
+
+            // Toggle this card
+
+            card.classList.toggle('expanded');
+
+          });
+
+        });
+
+      });
+
+    </script>
+
+  </body>
+
+</html>

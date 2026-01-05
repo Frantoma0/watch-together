@@ -1,0 +1,335 @@
+import * as api from './api.js';
+
+import { initializePlayer } from './player.js';
+
+ 
+
+// Взимаме референции към всички елементи, които ще управляваме
+
+const homeScreen = document.getElementById('home-screen');
+
+const watchScreen = document.getElementById('watch-screen');
+
+const videoList = document.getElementById('video-list');
+
+const roomTitle = document.getElementById('room-title');
+
+const player = document.getElementById('player');
+
+const shareLinkContainer = document.getElementById('share-link-container');
+
+const participantsList = document.getElementById('participants-list');
+
+ 
+
+export function showHomeScreen() {
+
+  watchScreen.style.display = 'none';
+
+  homeScreen.style.display = 'block';
+
+}
+
+ 
+
+export async function showWatchScreen({ id, title, storage_path, manifest_path, status, storage_type, google_drive_url }) {
+
+  homeScreen.style.display = 'none';
+
+  watchScreen.style.display = 'block';
+
+  roomTitle.innerText = `Now Watching: ${title}`;
+
+ 
+
+  // Clear existing subtitle tracks
+
+  const existingTracks = player.querySelectorAll('track');
+
+  existingTracks.forEach(track => track.remove());
+
+ 
+
+  // Determine which video source to use
+
+  let videoUrl;
+
+ 
+
+  // Check if it's a Google Drive video
+
+  if (storage_type === 'google_drive' && google_drive_url) {
+
+    // Use Google Drive URL directly (no localhost prefix!)
+
+    videoUrl = google_drive_url;
+
+    console.log('Using Google Drive video:', videoUrl);
+
+  } else if (status === 'ready' && manifest_path) {
+
+    // Use HLS manifest - relative URL works through Vite proxy for all users!
+
+    videoUrl = manifest_path;
+
+    console.log('Using HLS stream:', videoUrl);
+
+  } else {
+
+    // Fall back to original video - relative URL works through Vite proxy!
+
+    videoUrl = storage_path;
+
+    console.log('Using original video:', videoUrl);
+
+    if (status === 'transcoding') {
+
+      console.warn('Video is still transcoding, using original');
+
+    }
+
+  }
+
+ 
+
+  // Initialize player with HLS support
+
+  initializePlayer(player, videoUrl);
+
+ 
+
+  // Load and add subtitles
+
+  try {
+
+    const subtitlesResponse = await api.getSubtitles(id);
+
+    const subtitles = subtitlesResponse.data;
+
+ 
+
+    subtitles.forEach((subtitle, index) => {
+
+      const track = document.createElement('track');
+
+      track.kind = 'subtitles';
+
+      track.label = subtitle.label;
+
+      track.srclang = subtitle.language;
+
+      track.src = subtitle.storage_path; // Relative URL - works through Vite proxy!
+
+ 
+
+      // Set first subtitle as default
+
+      if (index === 0) {
+
+        track.default = true;
+
+      }
+
+ 
+
+      player.appendChild(track);
+
+    });
+
+  } catch (error) {
+
+    console.warn('Could not load subtitles:', error);
+
+  }
+
+}
+
+ 
+
+export function displayShareLink(roomId, video) {
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.set('roomId', roomId);
+
+    // Добавяме и инфо за видеото, за да може "гостът" да го зареди
+
+    url.searchParams.set('videoTitle', video.title);
+
+    url.searchParams.set('videoPath', video.storage_path);
+
+ 
+
+    shareLinkContainer.innerHTML = `<b>Share this link:</b> <input type="text" value="${url.href}" readonly size="70">`;
+
+}
+
+ 
+
+export function updateVideoList(videos) {
+
+  videoList.innerHTML = '';
+
+  videos.forEach(video => {
+
+    const li = document.createElement('li');
+
+    li.style.marginBottom = '15px';
+
+ 
+
+    const createButton = document.createElement('button');
+
+    createButton.innerText = 'Create Room';
+
+    createButton.dataset.videoId = video.id;
+
+ 
+
+    const subtitleButton = document.createElement('button');
+
+    subtitleButton.innerText = 'Add Subtitle';
+
+    subtitleButton.dataset.videoId = video.id;
+
+    subtitleButton.className = 'add-subtitle-btn';
+
+    subtitleButton.style.marginLeft = '10px';
+
+ 
+
+    li.innerHTML = `<strong>${video.title}</strong> (Status: ${video.status}) `;
+
+    li.appendChild(createButton);
+
+    li.appendChild(subtitleButton);
+
+    videoList.appendChild(li);
+
+  });
+
+}
+
+ 
+
+export function updateParticipantList(members, isHost, currentUserId, kickCallback) {
+
+  if (!participantsList) return;
+
+ 
+
+  participantsList.innerHTML = '';
+
+ 
+
+  if (members.length === 0) {
+
+    participantsList.innerHTML = '<li>No participants yet</li>';
+
+    return;
+
+  }
+
+ 
+
+  members.forEach(member => {
+
+    const li = document.createElement('li');
+
+    li.style.marginBottom = '10px';
+
+ 
+
+    let displayText = member.email;
+
+ 
+
+    // Mark current user
+
+    if (member.user_id === currentUserId) {
+
+      displayText += ' (You)';
+
+    }
+
+ 
+
+    // Add host badge
+
+    if (member.role === 'host') {
+
+      displayText += ' 👑';
+
+    }
+
+ 
+
+    li.innerHTML = `<span>${displayText}</span>`;
+
+ 
+
+    // Add kick button if current user is host and this is not the current user
+
+    if (isHost && member.user_id !== currentUserId) {
+
+      const kickBtn = document.createElement('button');
+
+      kickBtn.innerText = 'Kick';
+
+      kickBtn.style.marginLeft = '10px';
+
+      kickBtn.style.backgroundColor = '#ff4444';
+
+      kickBtn.style.color = 'white';
+
+      kickBtn.onclick = () => {
+
+        if (confirm(`Are you sure you want to kick ${member.email}?`)) {
+
+          kickCallback(member.user_id);
+
+        }
+
+      };
+
+      li.appendChild(kickBtn);
+
+    }
+
+ 
+
+    participantsList.appendChild(li);
+
+  });
+
+}
+
+ 
+
+export function showHostControls(isHost) {
+
+  // Show host status in the room title
+
+  const hostIndicator = document.getElementById('host-indicator');
+
+  if (hostIndicator) {
+
+    hostIndicator.style.display = isHost ? 'inline' : 'none';
+
+  }
+
+ 
+
+  // Could add more host-specific UI elements here
+
+  if (isHost) {
+
+    console.log('Host controls enabled');
+
+  } else {
+
+    console.log('Participant mode - controls disabled');
+
+  }
+
+}

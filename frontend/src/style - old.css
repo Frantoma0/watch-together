@@ -1,0 +1,700 @@
+/* ========================================
+   WatchTogether - Cinematic Neon Theme
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap');
+
+:root {
+  /* Neon Color Palette */
+  --neon-pink: #ff006e;
+  --neon-purple: #8338ec;
+  --neon-blue: #3a86ff;
+  --neon-cyan: #06ffa5;
+  --neon-orange: #fb5607;
+  --warm-gold: #ffbe0b;
+
+  /* Dark Cinematic Background */
+  --bg-dark: #0a0a0f;
+  --bg-card: #1a1a2e;
+  --bg-card-hover: #25253f;
+  --text-primary: #ffffff;
+  --text-secondary: #b4b4c8;
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, var(--neon-purple) 0%, var(--neon-pink) 100%);
+  --gradient-warm: linear-gradient(135deg, var(--neon-orange) 0%, var(--warm-gold) 100%);
+  --gradient-cool: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-cyan) 100%);
+  --gradient-glow: radial-gradient(circle at 50% 50%, rgba(131, 56, 236, 0.15) 0%, transparent 70%);
+
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Animated background gradient */
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(131, 56, 236, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255, 0, 110, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(58, 134, 255, 0.05) 0%, transparent 50%);
+  animation: gradientShift 20s ease infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes gradientShift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(5%, 5%) rotate(120deg); }
+  66% { transform: translate(-5%, 5%) rotate(240deg); }
+}
+
+/* Container */
+#auth-screen,
+#home-screen,
+#watch-screen {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   HEADINGS
+   ======================================== */
+
+h1 {
+  font-size: 4rem;
+  font-weight: 900;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.5rem;
+  animation: glow 3s ease-in-out infinite;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 40px rgba(131, 56, 236, 0.4);
+}
+
+@keyframes glow {
+  0%, 100% { filter: drop-shadow(0 0 20px rgba(131, 56, 236, 0.6)); }
+  50% { filter: drop-shadow(0 0 30px rgba(255, 0, 110, 0.8)); }
+}
+
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 100%;
+  background: var(--gradient-primary);
+  border-radius: 2px;
+  animation: pulseBar 2s ease-in-out infinite;
+}
+
+@keyframes pulseBar {
+  0%, 100% { opacity: 1; transform: translateY(-50%) scaleY(1); }
+  50% { opacity: 0.6; transform: translateY(-50%) scaleY(0.8); }
+}
+
+h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--neon-cyan);
+  margin: 2rem 0 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+button {
+  position: relative;
+  padding: 0.8rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  border: none;
+  border-radius: 50px;
+  background: var(--gradient-primary);
+  color: white;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(131, 56, 236, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+button:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(255, 0, 110, 0.6);
+}
+
+button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Secondary button style for logout, etc */
+#logout-btn {
+  background: var(--gradient-cool);
+  box-shadow: 0 4px 15px rgba(58, 134, 255, 0.4);
+  padding: 0.6rem 1.5rem;
+  font-size: 0.9rem;
+}
+
+#logout-btn:hover {
+  box-shadow: 0 6px 20px rgba(6, 255, 165, 0.6);
+}
+
+/* ========================================
+   INPUTS
+   ======================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="file"] {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg-card);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: var(--text-primary);
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--neon-purple);
+  box-shadow: 0 0 20px rgba(131, 56, 236, 0.3);
+  background: rgba(26, 26, 46, 0.8);
+}
+
+input::placeholder {
+  color: var(--text-secondary);
+}
+
+/* ========================================
+   CARDS & CONTAINERS
+   ======================================== */
+
+#login-form-container,
+#register-form-container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 3rem;
+  background: var(--bg-card);
+  border-radius: 24px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(131, 56, 236, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: slideInScale 0.6s ease;
+}
+
+@keyframes slideInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ========================================
+   USER INFO SECTION
+   ======================================== */
+
+#user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: var(--bg-card);
+  border-radius: 50px;
+  border: 1px solid rgba(131, 56, 236, 0.3);
+  animation: slideInRight 0.8s ease;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+#user-email {
+  color: var(--neon-cyan);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* ========================================
+   VIDEO LIST
+   ======================================== */
+
+#video-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+#video-list li {
+  background: var(--bg-card);
+  padding: 2rem;
+  border-radius: 20px;
+  border: 1px solid rgba(131, 56, 236, 0.2);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+#video-list li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: var(--gradient-primary);
+  opacity: 0;
+  transition: all 0.5s ease;
+  z-index: 0;
+}
+
+#video-list li:hover::before {
+  left: 0;
+  opacity: 0.1;
+}
+
+#video-list li:hover {
+  transform: translateY(-10px) scale(1.03);
+  border-color: var(--neon-pink);
+  box-shadow: 0 15px 40px rgba(255, 0, 110, 0.4);
+}
+
+#video-list li strong {
+  color: var(--neon-cyan);
+  font-size: 1.2rem;
+  display: block;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+#video-list li button {
+  position: relative;
+  z-index: 1;
+  margin: 0.5rem;
+}
+
+.add-subtitle-btn {
+  background: var(--gradient-warm) !important;
+  box-shadow: 0 4px 15px rgba(251, 86, 7, 0.4) !important;
+}
+
+.add-subtitle-btn:hover {
+  box-shadow: 0 6px 20px rgba(255, 190, 11, 0.6) !important;
+}
+
+/* ========================================
+   VIDEO PLAYER
+   ======================================== */
+
+#player {
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  border-radius: 20px;
+  box-shadow:
+    0 0 60px rgba(131, 56, 236, 0.4),
+    0 0 100px rgba(255, 0, 110, 0.2);
+  border: 3px solid rgba(131, 56, 236, 0.3);
+  background: #000;
+  animation: playerGlow 4s ease-in-out infinite;
+}
+
+@keyframes playerGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 60px rgba(131, 56, 236, 0.4),
+      0 0 100px rgba(255, 0, 110, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 80px rgba(255, 0, 110, 0.5),
+      0 0 120px rgba(131, 56, 236, 0.3);
+  }
+}
+
+/* ========================================
+   PARTICIPANTS LIST
+   ======================================== */
+
+#participants-list {
+  list-style: none;
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: var(--bg-card);
+  border-radius: 20px;
+  border: 1px solid rgba(6, 255, 165, 0.3);
+}
+
+#participants-list li {
+  padding: 1rem 1.5rem;
+  margin-bottom: 1rem;
+  background: rgba(26, 26, 46, 0.5);
+  border-radius: 12px;
+  border-left: 4px solid var(--neon-cyan);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+  animation: fadeInSlide 0.5s ease;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+#participants-list li:hover {
+  background: rgba(37, 37, 63, 0.7);
+  transform: translateX(5px);
+}
+
+#participants-list li span {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Kick button styling */
+#participants-list li button {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  background: linear-gradient(135deg, #ff006e 0%, #d90429 100%);
+  box-shadow: 0 3px 10px rgba(255, 0, 110, 0.4);
+}
+
+/* ========================================
+   SHARE LINK CONTAINER
+   ======================================== */
+
+#share-link-container {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid rgba(6, 255, 165, 0.3);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+#share-link-container input {
+  margin-top: 0.5rem;
+  padding: 0.8rem;
+  background: rgba(10, 10, 15, 0.5);
+  border: 1px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  font-family: 'Courier New', monospace;
+  border-radius: 8px;
+}
+
+#share-link-container b {
+  color: var(--warm-gold);
+  font-size: 1.1rem;
+}
+
+/* ========================================
+   HOST INDICATOR
+   ======================================== */
+
+#host-indicator {
+  display: inline-block;
+  padding: 0.5rem 1.5rem;
+  background: var(--gradient-warm);
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  animation: bounce 2s ease-in-out infinite;
+  margin-left: 1rem;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* ========================================
+   LINKS
+   ======================================== */
+
+a {
+  color: var(--neon-pink);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--neon-cyan);
+  transition: width 0.3s ease;
+}
+
+a:hover::after {
+  width: 100%;
+}
+
+a:hover {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(6, 255, 165, 0.5);
+}
+
+/* ========================================
+   FORMS
+   ======================================== */
+
+form {
+  margin: 2rem 0;
+}
+
+form p {
+  margin-top: 1.5rem;
+  color: var(--text-secondary);
+}
+
+/* Upload form specific styling */
+#upload-form {
+  padding: 2rem;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid rgba(131, 56, 236, 0.2);
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+#upload-form input {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ========================================
+   SECTIONS
+   ======================================== */
+
+#join-section,
+#create-section {
+  margin: 3rem 0;
+  padding: 2rem;
+  background: var(--bg-card);
+  border-radius: 20px;
+  border: 1px solid rgba(131, 56, 236, 0.2);
+}
+
+hr {
+  border: none;
+  height: 2px;
+  background: var(--gradient-primary);
+  margin: 3rem 0;
+  border-radius: 1px;
+  opacity: 0.3;
+}
+
+/* ========================================
+   ROOM TITLE
+   ======================================== */
+
+#room-title {
+  font-size: 3rem;
+  margin-bottom: 2rem;
+  animation: slideInDown 0.8s ease;
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  #video-list {
+    grid-template-columns: 1fr;
+  }
+
+  #user-info {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  button {
+    padding: 0.7rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  #upload-form {
+    flex-direction: column;
+  }
+
+  #upload-form input {
+    width: 100%;
+  }
+}
+
+/* ========================================
+   LOADING ANIMATIONS
+   ======================================== */
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.loading {
+  animation: shimmer 2s infinite;
+  background: linear-gradient(to right, var(--bg-card) 0%, var(--bg-card-hover) 50%, var(--bg-card) 100%);
+  background-size: 1000px 100%;
+}
+
+/* ========================================
+   SCROLLBAR STYLING
+   ======================================== */
+
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gradient-primary);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gradient-cool);
+}
