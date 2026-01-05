@@ -1040,6 +1040,126 @@ mix phx.server
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:4000
 
+### 5.2.7 Cloudflare Tunnel - Публичен достъп
+
+За да направите локалната си разработка достъпна от интернет (за тестване или споделяне), използвайте Cloudflare Tunnel.
+
+#### 5.2.7.1 Инсталация на Cloudflare Tunnel
+
+**Linux:**
+```bash
+# Download cloudflared
+wget https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+sudo dpkg -i cloudflared-linux-amd64.deb
+```
+
+**macOS:**
+```bash
+brew install cloudflare/cloudflare/cloudflared
+```
+
+**Windows:**
+```powershell
+# Download от https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/
+```
+
+#### 5.2.7.2 Стартиране на тунел
+
+**За Frontend (Vite dev server):**
+```bash
+cloudflared tunnel --url http://localhost:5173
+```
+
+**Изход:**
+```
+2026-01-05T10:30:00Z INF +--------------------------------------------------------------------------------------------+
+2026-01-05T10:30:00Z INF |  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable): |
+2026-01-05T10:30:00Z INF |  https://armed-plugins-combine-triple.trycloudflare.com                                    |
+2026-01-05T10:30:00Z INF +--------------------------------------------------------------------------------------------+
+```
+
+#### 5.2.7.3 Конфигурация на CORS
+
+За да работи правилно с Cloudflare URL, уверете се че `lib/watch_together_web/endpoint.ex` съдържа:
+
+```elixir
+plug CORSPlug, origin: [
+  "http://localhost:5173",
+  "https://armed-plugins-combine-triple.trycloudflare.com",  # Вашият Cloudflare URL
+  ~r/https:\/\/.*\.trycloudflare\.com$/  # Позволява всички trycloudflare.com поддомейни
+]
+```
+
+#### 5.2.7.4 Важни бележки
+
+1. **URL се променя** - При всяко рестартиране на cloudflared се генерира нов URL
+2. **Подходящо за development** - Не използвайте за production
+3. **Rate limiting** - Cloudflare Tunnel има ограничения за free tier
+4. **WebSocket поддръжка** - Работи перфектно с Phoenix Channels
+
+#### 5.2.7.5 Постоянен тунел (Named Tunnel)
+
+За постоянен URL (не се променя):
+
+```bash
+# Login в Cloudflare
+cloudflared tunnel login
+
+# Създаване на named tunnel
+cloudflared tunnel create watch-together
+
+# Конфигурация
+cat > ~/.cloudflared/config.yml <<EOF
+tunnel: watch-together
+credentials-file: ~/.cloudflared/<tunnel-id>.json
+
+ingress:
+  - hostname: watchtogether.yourdomain.com
+    service: http://localhost:5173
+  - service: http_status:404
+EOF
+
+# Създаване на DNS запис
+cloudflared tunnel route dns watch-together watchtogether.yourdomain.com
+
+# Стартиране
+cloudflared tunnel run watch-together
+```
+
+#### 5.2.7.6 Автоматично стартиране
+
+**systemd service (Linux):**
+
+Създайте `/etc/systemd/system/cloudflared.service`:
+
+```ini
+[Unit]
+Description=Cloudflare Tunnel
+After=network.target
+
+[Service]
+Type=simple
+User=youruser
+ExecStart=/usr/local/bin/cloudflared tunnel --url http://localhost:5173
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Активиране:
+```bash
+sudo systemctl enable cloudflared
+sudo systemctl start cloudflared
+sudo systemctl status cloudflared
+```
+
+**Logs:**
+```bash
+# View tunnel logs
+sudo journalctl -u cloudflared -f
+```
+
 ---
 
 ## 5.3 Production deployment
