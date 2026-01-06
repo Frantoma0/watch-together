@@ -258,6 +258,177 @@
 ✅ **Bandwidth control** - On-premise = no external bandwidth
 ✅ **Customization** - White-label deployment опция
 
+---
+
+## 1.5 Обосновка на архитектурните решения
+
+### 1.5.1 Локално файлово съхранение (Local File Storage)
+
+**Образователна цел и техническа демонстрация:**
+
+Решението да се използва локално файлово съхранение вместо cloud storage (S3, Google Cloud Storage) е взето с цел демонстрация на специфични възможности на Elixir и BEAM VM:
+
+- **Elixir File Module**: Директна работа с файловата система чрез `File.read!/1`, `File.write/2` и `File.stream!/1` демонстрира функционалния подход към I/O операции
+- **BEAM I/O процеси**: Всяка файлова операция се изпълнява в отделен процес, което демонстрира изолацията и fault tolerance на BEAM
+- **Self-contained deployment**: Приложението може да бъде клонирано и стартирано без зависимости от external услуги, което улеснява образователните цели и експериментирането
+
+**Предимства за учебни цели:**
+```elixir
+# Пример: Streaming на файл с backpressure
+def stream_video(path) do
+  File.stream!(path, [], 2048)
+  |> Stream.map(&process_chunk/1)
+  |> Enum.into(socket)
+end
+```
+
+Този подход илюстрира как BEAM scheduler-ът управлява I/O bound операции без да блокира други процеси.
+
+**Ограничения:**
+- Не поддържа horizontal scaling (файловете са на един сървър)
+- Липса на geographic distribution
+- Backup и redundancy изискват external решения
+
+---
+
+### 1.5.2 Vanilla JavaScript вместо Frontend Framework
+
+**Дълбоко разбиране на протоколите:**
+
+Използването на Vanilla JavaScript (ES6+) вместо React, Vue или Svelte е съзнателно решение за демонстрация на:
+
+- **Phoenix Channels протокол**: Директна работа с WebSocket API и Phoenix Socket библиотеката без абстракции
+- **Event loop оптимизация**: Ръчно управление на event listeners, debouncing и throttling без framework overhead
+- **Минимални dependencies**: Проектът използва само Plyr.js и HLS.js, без build-time transpilation сложност
+
+**Техническа демонстрация:**
+```javascript
+// Директна работа с Phoenix Channels
+const socket = new Socket("/socket", {
+  params: { token: window.userToken }
+});
+
+channel.on("playback_event", (payload) => {
+  if (payload.event === "play") {
+    player.play();
+  }
+});
+```
+
+Този код демонстрира:
+- Ясна връзка между backend Phoenix Channels и frontend event handling
+- Липса на framework abstraction слоеве
+- Директен контрол върху event propagation
+
+**Предимства:**
+- Образователна стойност: студентите виждат "под капака" как работи WebSocket комуникация
+- Performance: Липса на virtual DOM overhead
+- Малък bundle size: ~50KB vs. React (~140KB)
+
+**Ограничения:**
+- State management сложност при скалиране
+- Липса на reactivity система
+- По-голяма вероятност за code duplication
+
+---
+
+### 1.5.3 Транскодиране на същата машина (Same-machine Transcoding)
+
+**Демонстрация на Elixir/OTP concurrency:**
+
+Използването на Oban за background job processing и FFmpeg транскодиране на същия сървър демонстрира:
+
+- **GenServer supervision trees**: Всеки transcode job е изолиран процес с собствен state
+- **BEAM scheduler resilience**: CPU-intensive операции не блокират WebSocket connections благодарение на преemptive scheduling
+- **Error recovery**: Crash на transcode процес не засяга останалата система
+
+**Пример - Oban Worker:**
+```elixir
+defmodule WatchTogether.Workers.TranscodeWorker do
+  use Oban.Worker, queue: :transcode, max_attempts: 3
+
+  @impl Oban.Worker
+  def perform(%Oban.Job{args: %{"video_id" => video_id}}) do
+    video = Videos.get_video!(video_id)
+
+    # FFmpeg transcode в isolation
+    result = Transcoder.transcode_to_hls(video.storage_path)
+
+    case result do
+      {:ok, manifest_path} ->
+        Videos.update_video(video, %{status: "ready", manifest_path: manifest_path})
+        :ok
+      {:error, reason} ->
+        {:error, reason}  # Oban ще retry автоматично
+    end
+  end
+end
+```
+
+**Демонстрирани концепции:**
+- **Pattern matching**: `{:ok, _}` vs `{:error, _}` handling
+- **Immutability**: Video struct не се мутира, създава се нова версия
+- **Supervision**: Oban наблюдава worker процесите и ги рестартира при грешка
+- **Concurrency**: Множество transcode jobs могат да се изпълняват паралелно
+
+**Предимства:**
+- Нулева external зависимост за transcode infrastructure
+- Демонстрация на BEAM process isolation
+- Fault tolerance: crash на FFmpeg процес не crash-ва Phoenix сървъра
+
+**Ограничения:**
+- CPU-intensive операции консумират сървърни ресурси
+- Не може да се scale horizontally (transcode jobs са на един сървър)
+- Latency: Transcode blocking може да забави други операции при лимитиран CPU
+
+---
+
+### 1.5.4 Elixir-специфични характеристики
+
+**Pattern Matching във валидация:**
+```elixir
+def upload_video(%{"file" => file, "title" => title}) when byte_size(title) > 0 do
+  with {:ok, path} <- save_file(file),
+       {:ok, metadata} <- extract_metadata(path),
+       {:ok, video} <- create_video_record(title, path, metadata) do
+    {:ok, video}
+  else
+    {:error, :invalid_format} -> {:error, "Unsupported video format"}
+    {:error, reason} -> {:error, reason}
+  end
+end
+```
+
+**Functional pipelines:**
+```elixir
+def get_user_videos(user_id) do
+  user_id
+  |> Videos.list_videos_by_user()
+  |> Enum.filter(&(&1.status == "ready"))
+  |> Enum.sort_by(&(&1.inserted_at), {:desc, DateTime})
+  |> Enum.take(20)
+end
+```
+
+**Concurrency с GenServer:**
+```elixir
+defmodule WatchTogether.RoomPresence do
+  use GenServer
+
+  def handle_cast({:user_joined, room_id, user_id}, state) do
+    new_state = Map.update(state, room_id, [user_id], &[user_id | &1])
+    broadcast_presence_update(room_id, new_state[room_id])
+    {:noreply, new_state}
+  end
+end
+```
+
+Тези примери демонстрират основни Elixir концепции:
+- **Immutability**: Няма mutation, всяка операция връща нова структура
+- **Pattern matching**: Destructuring на параметри директно в function head
+- **Functional composition**: Pipeline оператор `|>` за четим код
+- **Message passing**: GenServer за state management без shared memory
+
 \newpage
 
 # 2. АРХИТЕКТУРА НА СИСТЕМАТА
@@ -2017,6 +2188,431 @@ User A      Player A    Channel A    Server    Channel B    Player B    User B
 - Separate transcode service
 - Separate auth service
 - API Gateway
+
+---
+
+## 9.4 Архитектурни ограничения и планирани подобрения
+
+### 9.4.1 Frontend: Миграция от Vanilla JavaScript
+
+**Текущ проблем:**
+
+Vanilla JavaScript подходът, въпреки образователните си предимства (виж Секция 1.5.2), създава значителни предизвикателства при скалиране на UI сложността:
+
+**State management сложност:**
+```javascript
+// Текущо: Императивен код с множество side effects
+let isPlaying = false;
+let currentTime = 0;
+let participants = [];
+
+function updatePlayState(playing) {
+  isPlaying = playing;
+  updateUI();
+  broadcastToChannel();
+  logEvent();
+}
+
+function updateParticipants(newList) {
+  participants = newList;
+  renderParticipantList();
+  updateOnlineCount();
+}
+
+// Проблем: State разпръснат в множество променливи
+// Няма single source of truth
+// Трудно debugging при race conditions
+```
+
+**Липса на реактивност:**
+```javascript
+// Ръчно updates на DOM при всяка промяна
+function renderParticipantList() {
+  const container = document.getElementById('participants');
+  container.innerHTML = '';  // Inefficient: full re-render
+
+  participants.forEach(p => {
+    const el = document.createElement('div');
+    el.textContent = p.name;
+    container.appendChild(el);
+  });
+}
+```
+
+**Code duplication и spaghetti:**
+```javascript
+// Множество event listeners с дублирана логика
+player.on('play', () => {
+  updatePlayButton();
+  sendPlayEvent();
+  logPlayback();
+});
+
+player.on('pause', () => {
+  updatePlayButton();
+  sendPauseEvent();
+  logPlayback();
+});
+
+// updatePlayButton() и logPlayback() се дублират
+```
+
+**Планирано решение - Миграция към Svelte:**
+
+```svelte
+<script>
+  // Reactive declarations
+  let isPlaying = false;
+  let currentTime = 0;
+  let participants = [];
+
+  // Auto-computed value
+  $: onlineCount = participants.length;
+
+  // Reactive statement - executes when isPlaying changes
+  $: if (isPlaying) {
+    channel.push("playback_event", { event: "play", time: currentTime });
+  }
+
+  function handlePlay() {
+    isPlaying = true;  // UI updates автоматично
+  }
+</script>
+
+<!-- Declarative template с 2-way binding -->
+<button on:click={handlePlay}>
+  {isPlaying ? 'Pause' : 'Play'}
+</button>
+
+<div class="participants">
+  {#each participants as participant}
+    <div class="participant">{participant.name}</div>
+  {/each}
+</div>
+```
+
+**Предимства на Svelte:**
+- **No virtual DOM**: Compile-time оптимизации (по-бързо от React)
+- **Reactive by default**: `$:` декларации елиминират ръчни updates
+- **Малък bundle**: 1.6KB runtime vs. React 42KB
+- **Type safety**: TypeScript интеграция
+- **Single source of truth**: Store API за глобален state
+
+**Алтернатива - Vue 3 Composition API:**
+```javascript
+import { ref, computed, watch } from 'vue';
+
+export default {
+  setup() {
+    const isPlaying = ref(false);
+    const participants = ref([]);
+
+    const onlineCount = computed(() => participants.value.length);
+
+    watch(isPlaying, (newVal) => {
+      if (newVal) {
+        channel.push("playback_event", { event: "play" });
+      }
+    });
+
+    return { isPlaying, participants, onlineCount };
+  }
+}
+```
+
+---
+
+### 9.4.2 Storage: Миграция към Object Storage
+
+**Текущ проблем:**
+
+Локалното файлово съхранение (виж Секция 1.5.1) има критични ограничения за production environments:
+
+**Липса на horizontal scaling:**
+```
+Current Architecture:
+┌─────────────────┐
+│  Phoenix Node   │
+│  (Single VM)    │
+│                 │
+│  /priv/uploads/ │ ← Видеа на local disk
+│    video1.mp4   │
+│    video2.mp4   │
+└─────────────────┘
+
+Проблем: Не може да добавим втори Phoenix node
+         Файловете са на един сървър
+```
+
+**Storage capacity limit:**
+- Single disk capacity (например 500GB SSD)
+- Няма автоматичен cleanup при недостиг на място
+- Manual scaling изисква downtime
+
+**Backup complexity:**
+- Ръчни rsync/backup скриптове
+- Няма versioning на файлове
+- Single point of failure (disk failure = data loss)
+
+**Network bottleneck:**
+- Всички video requests минават през Phoenix VM
+- Phoenix process memory pressure при множество concurrent streams
+- Bandwidth лимитиран от network interface на сървъра
+
+**Планирано решение - S3-compatible Object Storage:**
+
+**Architecture:**
+```
+Production Architecture:
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│  Phoenix Node 1 │     │  Phoenix Node 2 │     │  Phoenix Node 3 │
+│                 │     │                 │     │                 │
+│  (Stateless)    │     │  (Stateless)    │     │  (Stateless)    │
+└────────┬────────┘     └────────┬────────┘     └────────┬────────┘
+         │                       │                       │
+         └───────────────────────┼───────────────────────┘
+                                 │
+                    ┌────────────▼────────────┐
+                    │   S3 / MinIO / Wasabi   │
+                    │   Object Storage        │
+                    │                         │
+                    │  - Unlimited capacity   │
+                    │  - Versioning           │
+                    │  - Lifecycle policies   │
+                    │  - CDN integration      │
+                    └─────────────────────────┘
+```
+
+**Implementation план:**
+
+```elixir
+# 1. Add ExAws dependency
+defp deps do
+  [
+    {:ex_aws, "~> 2.5"},
+    {:ex_aws_s3, "~> 2.4"},
+    {:sweet_xml, "~> 0.7"}  # For S3 XML parsing
+  ]
+end
+
+# 2. Configuration
+config :ex_aws,
+  access_key_id: System.get_env("AWS_ACCESS_KEY_ID"),
+  secret_access_key: System.get_env("AWS_SECRET_ACCESS_KEY"),
+  region: "eu-central-1"
+
+config :watch_together, :storage,
+  adapter: WatchTogether.Storage.S3Adapter,  # Switchable
+  bucket: "watch-together-videos"
+
+# 3. Storage adapter protocol
+defprotocol WatchTogether.Storage.Adapter do
+  def upload(adapter, file_path, key)
+  def download_url(adapter, key, expires_in)
+  def delete(adapter, key)
+end
+
+# 4. S3 implementation
+defmodule WatchTogether.Storage.S3Adapter do
+  alias ExAws.S3
+
+  def upload(file_path, key) do
+    file_path
+    |> S3.Upload.stream_file()
+    |> S3.upload(bucket(), key)
+    |> ExAws.request()
+  end
+
+  def download_url(key, expires_in \\ 3600) do
+    # Presigned URL - CDN cacheable
+    S3.presigned_url(:get, bucket(), key, expires_in: expires_in)
+  end
+
+  def delete(key) do
+    S3.delete_object(bucket(), key)
+    |> ExAws.request()
+  end
+
+  defp bucket, do: Application.get_env(:watch_together, :storage)[:bucket]
+end
+
+# 5. Migration strategy
+defmodule WatchTogether.Storage.Migrator do
+  # Migrate existing files to S3
+  def migrate_to_s3 do
+    Videos.list_all_videos()
+    |> Enum.each(fn video ->
+      with {:ok, _} <- S3Adapter.upload(video.storage_path, video.uuid),
+           {:ok, _} <- Videos.update_video(video, %{storage_type: "s3"}) do
+        File.rm(video.storage_path)  # Cleanup local
+      end
+    end)
+  end
+end
+```
+
+**Предимства:**
+- ✅ **Horizontal scaling**: Всеки Phoenix node може да upload/download
+- ✅ **Unlimited capacity**: S3 няма практичен лимит
+- ✅ **Durability**: 99.999999999% (11 девети) durability
+- ✅ **CDN integration**: CloudFront/CloudFlare за global distribution
+- ✅ **Lifecycle policies**: Автоматичен cleanup на стари файлове
+- ✅ **Versioning**: Защита срещу accidental deletion
+
+**Cost:**
+- S3: ~$0.023/GB/month (Standard tier)
+- Wasabi: $5.99/TB/month (по-евтино за large files)
+- MinIO: Self-hosted S3-compatible (безплатно, но infrastructure cost)
+
+---
+
+### 9.4.3 Transcoding: Separate Worker Service
+
+**Текущ проблем:**
+
+Транскодирането на същия Phoenix сървър (виж Секция 1.5.3) има performance implications:
+
+**CPU pressure:**
+```elixir
+# FFmpeg transcode консумира 100% на 4 CPU cores
+defmodule WatchTogether.Transcoder do
+  def transcode_to_hls(input_path) do
+    System.cmd("ffmpeg", [
+      "-i", input_path,
+      "-c:v", "libx264",
+      "-crf", "23",
+      "-preset", "medium",  # CPU intensive!
+      "-threads", "4",      # Заема 4 cores
+      ...
+    ])
+  end
+end
+```
+
+**Impact на user-facing операции:**
+- WebSocket latency скача от 10ms на 50-100ms при активен transcode
+- API response time се увеличава (database queries забавени от CPU contention)
+- BEAM scheduler pressure (въпреки preemptive multitasking)
+
+**Horizontal scaling проблем:**
+```
+Current:
+┌─────────────────────────┐
+│  Phoenix + Transcode    │
+│                         │
+│  WebSocket │ Oban       │ ← CPU bound операции
+│  Channels  │ Transcode  │   засягат WebSockets
+└─────────────────────────┘
+
+Проблем: Не може да scale WebSocket capacity независимо от transcode capacity
+```
+
+**Планирано решение - Microservice Architecture:**
+
+```
+Production Architecture:
+┌─────────────────────────┐         ┌─────────────────────────┐
+│  Phoenix Cluster        │         │  Transcode Workers      │
+│  (User-facing)          │         │  (CPU-intensive)        │
+│                         │         │                         │
+│  - WebSocket Channels   │         │  - FFmpeg transcode     │
+│  - API endpoints        │         │  - Oban queue: transcode│
+│  - Authentication       │         │  - Auto-scaling (K8s)   │
+│                         │         │                         │
+│  CPU: Low (10-20%)      │         │  CPU: High (80-100%)    │
+│  Scale: By connections  │         │  Scale: By queue depth  │
+└────────┬────────────────┘         └────────┬────────────────┘
+         │                                   │
+         └────────────┬──────────────────────┘
+                      │
+         ┌────────────▼────────────┐
+         │  PostgreSQL + Redis     │
+         │  Shared state           │
+         └─────────────────────────┘
+```
+
+**Implementation:**
+
+```elixir
+# 1. Phoenix cluster - Remove transcode workers
+config :watch_together, Oban,
+  queues: [
+    default: 10,
+    # transcode: 0  <- Disable transcode queue on Phoenix nodes
+  ]
+
+# 2. Separate transcode service (can be different VM/container)
+# transcode_worker/config/config.exs
+config :transcode_worker, Oban,
+  repo: WatchTogether.Repo,
+  queues: [
+    transcode: 10  # Only process transcode jobs
+  ]
+
+# 3. Communication via database (Oban jobs table)
+# Phoenix enqueues job:
+defmodule WatchTogetherWeb.VideoController do
+  def upload(conn, %{"file" => file}) do
+    with {:ok, video} <- Videos.create_video(attrs),
+         {:ok, _job} <- TranscodeWorker.new(%{video_id: video.id})
+                        |> Oban.insert() do
+      # Job queued, worker picks it up
+      json(conn, %{status: "processing"})
+    end
+  end
+end
+
+# 4. Auto-scaling (Kubernetes HPA)
+# transcode-worker-deployment.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: transcode-worker
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: transcode-worker
+  minReplicas: 2
+  maxReplicas: 20
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 80
+  # Scale up when CPU > 80% across workers
+```
+
+**Alternative: Serverless transcode (AWS Lambda):**
+```elixir
+defmodule WatchTogether.Transcoder.LambdaAdapter do
+  # Invoke AWS Lambda function for transcode
+  def transcode_async(video_id) do
+    ExAws.Lambda.invoke("transcode-video-function", %{
+      video_id: video_id,
+      callback_url: "#{base_url()}/api/transcode/callback"
+    })
+    |> ExAws.request()
+  end
+end
+
+# Lambda scales automatically, pay per execution
+# Cost: $0.20 per 1GB-second
+```
+
+**Предимства:**
+- ✅ **Isolation**: CPU-intensive операции не засягат user experience
+- ✅ **Independent scaling**: Scale Phoenix за connections, workers за transcode
+- ✅ **Cost optimization**: Transcode workers могат да бъдат spot instances (70% по-евтино)
+- ✅ **Fault tolerance**: Crash на transcode worker не crash-ва Phoenix
+- ✅ **Flexibility**: Various transcode strategies (serverless, dedicated, GPU instances)
+
+**Migration стратегия:**
+1. **Phase 1**: Отделен transcode container на същия host (Docker Compose)
+2. **Phase 2**: Kubernetes deployment с auto-scaling
+3. **Phase 3**: Serverless (Lambda/Cloud Run) за variable workloads
 
 \newpage
 
