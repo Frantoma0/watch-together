@@ -1,3 +1,7 @@
+# ПЪЛНА ДОКУМЕНТАЦИЯ - WATCHTOGETHER
+
+---
+
 # РЕЗЮМЕ НА ПРОЕКТА
 
 ## Обща информация
@@ -108,7 +112,7 @@
 
 ### 1.3.1 Категории платформи
 
-Пазарът на синхронизирано гледане се дели на **три архитектурни подхода**:
+Пазарът на синхронизирано гледане се дели на три архитектурни подхода:
 
 #### A. Peer-to-Peer (P2P) платформи
 
@@ -162,17 +166,18 @@
 
 | Платформа | Архитектура | Собствени файлове | HLS/Transcode | Субтитри | Self-Hosted | Privacy |
 |-----------|------------|-------------------|---------------|----------|-------------|---------|
-| **Watch2Gether** | Server | ❌ | ❌ | Частично | ❌ | Средна |
-| **Metastream** | Extension | ❌ | ❌ | ❌ | ❌ | Добра |
-| **Hyperbeam** | Server-side browser | ❌ | ❌ | ❌ | ❌ | Ниска |
-| **FileParty** | P2P | ✅ | ❌ | ❌ | N/A | Висока |
-| **Jellyfin** | Self-hosted | ✅ | ✅ | ✅ | ✅ | Максимална |
-| **OpenTogetherTube** | Self-hosted | Частично | ❌ | ❌ | ✅ | Висока |
+| Watch2Gether | Server | ❌ | ❌ | Частично | ❌ | Средна |
+| Metastream | Extension | ❌ | ❌ | ❌ | ❌ | Добра |
+| Hyperbeam | Server-side browser | ❌ | ❌ | ❌ | ❌ | Ниска |
+| FileParty | P2P | ✅ | ❌ | ❌ | N/A | Висока |
+| Jellyfin | Self-hosted | ✅ | ✅ | ✅ | ✅ | Максимална |
+| OpenTogetherTube | Self-hosted | Частично | ❌ | ❌ | ✅ | Висока |
 | **WatchTogether** | **Hybrid** | **✅** | **✅** | **✅** | **✅** | **Висока** |
 
 ### 1.3.3 Ключови диференциатори на WatchTogether
 
 **1. Hybrid архитектура**
+
 ```
 ┌─────────────────────────────────────────────┐
 │   Self-Hosted опция     │  Cloud-ready      │
@@ -504,9 +509,9 @@ end
 └────────────────────────────────────────────────────────────────┘
 ```
 
-## 1.2 Компонентна архитектура
+## 2.2 Компонентна архитектура
 
-### 1.2.1 Frontend компоненти
+### 2.2.1 Frontend компоненти
 
 **Основни модули:**
 
@@ -540,7 +545,7 @@ end
    - DOM manipulation
    - User feedback
 
-### 1.2.2 Backend компоненти
+### 2.2.2 Backend компоненти
 
 **Phoenix Contexts:**
 
@@ -571,9 +576,9 @@ end
    - Play/Pause/Seek синхронизация
    - Kick functionality
 
-## 1.3 Поток от данни
+## 2.3 Поток от данни
 
-### 1.3.1 Качване на видео
+### 2.3.1 Качване на видео
 
 ```
 User Action (Upload)
@@ -600,7 +605,7 @@ FFmpeg: Generate HLS manifest
 DB: Update video status to "ready"
 ```
 
-### 1.3.2 Създаване на стая
+### 2.3.2 Създаване на стая
 
 ```
 User clicks "Create Room"
@@ -624,7 +629,7 @@ Broadcast: "user_joined" event
 All clients: Update participant list
 ```
 
-### 1.3.3 Синхронизация на възпроизвеждане
+### 2.3.3 Синхронизация на възпроизвеждане
 
 ```
 User A clicks Play
@@ -647,9 +652,9 @@ Their players: Start playback at time X
 
 \newpage
 
-# 2. БАЗА ДАННИ
+# 3. БАЗА ДАННИ
 
-## 2.1 Entity-Relationship диаграма
+## 3.1 Entity-Relationship диаграма
 
 ```
 ┌─────────────────────┐
@@ -696,9 +701,9 @@ Their players: Start playback at time X
                     └──────────────┘
 ```
 
-## 2.2 Таблици
+## 3.2 Таблици
 
-### 2.2.1 USERS
+### 3.2.1 USERS
 
 **Описание:** Съхранява информация за регистрираните потребители.
 
@@ -714,17 +719,15 @@ Their players: Start playback at time X
 | updated_at | TIMESTAMPTZ | Дата на последна промяна |
 
 **Индекси:**
-- PRIMARY KEY на `id`
-- UNIQUE INDEX на `email`
+- PRIMARY KEY на id
+- UNIQUE INDEX на email
 
 **Релации:**
-- HAS MANY `videos` (uploaded_by_id)
-- HAS MANY `rooms` (host_user_id)
-- HAS MANY `room_members` (user_id)
+- HAS MANY videos (uploaded_by_id)
+- HAS MANY rooms (host_user_id)
+- HAS MANY room_members (user_id)
 
----
-
-### 2.2.2 VIDEOS
+### 3.2.2 VIDEOS
 
 **Описание:** Метаданни за качените видео файлове.
 
@@ -749,21 +752,19 @@ Their players: Start playback at time X
 | updated_at | TIMESTAMPTZ | Дата на промяна |
 
 **Индекси:**
-- PRIMARY KEY на `id`
-- UNIQUE INDEX на `uuid`
-- INDEX на `uploaded_by_id`
-- INDEX на `status`
-- INDEX на `inserted_at`
+- PRIMARY KEY на id
+- UNIQUE INDEX на uuid
+- INDEX на uploaded_by_id
+- INDEX на status
+- INDEX на inserted_at
 
 **Релации:**
-- BELONGS TO `users` (uploaded_by_id)
-- HAS MANY `subtitles` (video_id)
-- HAS MANY `transcodes` (video_id)
-- HAS MANY `rooms` (video_id)
+- BELONGS TO users (uploaded_by_id)
+- HAS MANY subtitles (video_id)
+- HAS MANY transcodes (video_id)
+- HAS MANY rooms (video_id)
 
----
-
-### 2.2.3 SUBTITLES
+### 3.2.3 SUBTITLES
 
 **Описание:** Субтитри за видеата в WebVTT формат.
 
@@ -779,17 +780,15 @@ Their players: Start playback at time X
 | updated_at | TIMESTAMPTZ | Дата на промяна |
 
 **Индекси:**
-- PRIMARY KEY на `id`
-- INDEX на `video_id`
+- PRIMARY KEY на id
+- INDEX на video_id
 
 **Релации:**
-- BELONGS TO `videos` (video_id)
+- BELONGS TO videos (video_id)
 
 **Cascade:** ON DELETE CASCADE - при изтриване на видео се изтриват субтитрите
 
----
-
-### 2.2.4 ROOMS
+### 3.2.4 ROOMS
 
 **Описание:** Виртуални стаи за синхронизирано гледане.
 
@@ -805,17 +804,15 @@ Their players: Start playback at time X
 | updated_at | TIMESTAMPTZ | Дата на промяна |
 
 **Индекси:**
-- PRIMARY KEY на `id`
-- INDEX на `host_user_id`
+- PRIMARY KEY на id
+- INDEX на host_user_id
 
 **Релации:**
-- BELONGS TO `videos` (video_id)
-- BELONGS TO `users` (host_user_id)
-- HAS MANY `room_members` (room_id)
+- BELONGS TO videos (video_id)
+- BELONGS TO users (host_user_id)
+- HAS MANY room_members (room_id)
 
----
-
-### 2.2.5 ROOM_MEMBERS
+### 3.2.5 ROOM_MEMBERS
 
 **Описание:** Членове на стаите.
 
@@ -828,28 +825,29 @@ Their players: Start playback at time X
 | joined_at | TIMESTAMPTZ | Кога се присъедини |
 
 **Индекси:**
-- PRIMARY KEY на `id`
-- INDEX на `room_id`
-- INDEX на `user_id`
+- PRIMARY KEY на id
+- INDEX на room_id
+- INDEX на user_id
 
 **Релации:**
-- BELONGS TO `rooms` (room_id)
-- BELONGS TO `users` (user_id)
+- BELONGS TO rooms (room_id)
+- BELONGS TO users (user_id)
 
 **Cascade:** ON DELETE CASCADE за room_id и user_id
 
 \newpage
 
-# 3. API ДОКУМЕНТАЦИЯ
+# 4. API ДОКУМЕНТАЦИЯ
 
-## 3.1 Аутентикация
+## 4.1 Аутентикация
 
 Всички защитени endpoint-и изискват JWT токен в Authorization header:
+
 ```
 Authorization: Bearer <jwt_token>
 ```
 
-### 3.1.1 POST /api/auth/register
+### 4.1.1 POST /api/auth/register
 
 **Описание:** Регистрация на нов потребител.
 
@@ -876,9 +874,7 @@ Authorization: Bearer <jwt_token>
 - 400: Email already exists
 - 422: Invalid email format or weak password
 
----
-
-### 3.1.2 POST /api/auth/login
+### 4.1.2 POST /api/auth/login
 
 **Описание:** Вход в системата.
 
@@ -905,9 +901,7 @@ Authorization: Bearer <jwt_token>
 - 401: Invalid credentials
 - 404: User not found
 
----
-
-### 3.1.3 POST /api/auth/logout
+### 4.1.3 POST /api/auth/logout
 
 **Описание:** Изход от системата (client-side token deletion).
 
@@ -920,9 +914,7 @@ Authorization: Bearer <jwt_token>
 }
 ```
 
----
-
-### 3.1.4 GET /api/auth/me
+### 4.1.4 GET /api/auth/me
 
 **Описание:** Получаване на информация за текущия потребител.
 
@@ -944,11 +936,9 @@ Authorization: Bearer <jwt_token>
 **Errors:**
 - 401: Unauthorized (invalid or missing token)
 
----
+## 4.2 Видеа
 
-## 3.2 Видеа
-
-### 3.2.1 GET /api/videos
+### 4.2.1 GET /api/videos
 
 **Описание:** Списък с всички видеа на текущия потребител.
 
@@ -973,9 +963,7 @@ Authorization: Bearer <jwt_token>
 }
 ```
 
----
-
-### 3.2.2 GET /api/videos/:id
+### 4.2.2 GET /api/videos/:id
 
 **Описание:** Детайли за конкретно видео.
 
@@ -1006,9 +994,7 @@ Authorization: Bearer <jwt_token>
 - 404: Video not found
 - 403: Forbidden (not owner)
 
----
-
-### 3.2.3 POST /api/videos
+### 4.2.3 POST /api/videos
 
 **Описание:** Качване на ново видео.
 
@@ -1017,10 +1003,10 @@ Authorization: Bearer <jwt_token>
 - Content-Type: multipart/form-data
 
 **Request Body (Form Data):**
-- `video`: Видео файл (MP4)
-- `title`: Заглавие
-- `storage_type`: "local" или "google_drive"
-- `google_drive_url`: (optional) Google Drive линк
+- video: Видео файл (MP4)
+- title: Заглавие
+- storage_type: "local" или "google_drive"
+- google_drive_url: (optional) Google Drive линк
 
 **Response (201 Created):**
 ```json
@@ -1040,9 +1026,7 @@ Authorization: Bearer <jwt_token>
 - 413: File too large
 - 422: Missing required fields
 
----
-
-### 3.2.4 DELETE /api/videos/:id
+### 4.2.4 DELETE /api/videos/:id
 
 **Описание:** Изтриване на видео.
 
@@ -1054,11 +1038,9 @@ Authorization: Bearer <jwt_token>
 - 404: Video not found
 - 403: Forbidden (not owner)
 
----
+## 4.3 Стаи
 
-## 3.3 Стаи
-
-### 3.3.1 POST /api/rooms
+### 4.3.1 POST /api/rooms
 
 **Описание:** Създаване на нова стая.
 
@@ -1090,9 +1072,7 @@ Authorization: Bearer <jwt_token>
 - 404: Video not found
 - 422: Invalid video_id
 
----
-
-### 3.3.2 GET /api/rooms/:id
+### 4.3.2 GET /api/rooms/:id
 
 **Описание:** Информация за стая.
 
@@ -1119,9 +1099,7 @@ Authorization: Bearer <jwt_token>
 **Errors:**
 - 404: Room not found
 
----
-
-### 3.3.3 GET /api/rooms/:room_id/members
+### 4.3.3 GET /api/rooms/:room_id/members
 
 **Описание:** Списък с участниците в стаята.
 
@@ -1147,11 +1125,9 @@ Authorization: Bearer <jwt_token>
 }
 ```
 
----
+## 4.4 Субтитри
 
-## 3.4 Субтитри
-
-### 3.4.1 GET /api/videos/:video_id/subtitles
+### 4.4.1 GET /api/videos/:video_id/subtitles
 
 **Описание:** Списък със субтитрите за видео.
 
@@ -1170,9 +1146,7 @@ Authorization: Bearer <jwt_token>
 }
 ```
 
----
-
-### 3.4.2 POST /api/videos/:video_id/subtitles
+### 4.4.2 POST /api/videos/:video_id/subtitles
 
 **Описание:** Качване на субтитри.
 
@@ -1181,9 +1155,9 @@ Authorization: Bearer <jwt_token>
 - Content-Type: multipart/form-data
 
 **Request Body (Form Data):**
-- `subtitle`: .vtt файл
-- `language`: ISO код (bg, en)
-- `label`: Етикет ("Български")
+- subtitle: .vtt файл
+- language: ISO код (bg, en)
+- label: Етикет ("Български")
 
 **Response (201 Created):**
 ```json
@@ -1201,9 +1175,7 @@ Authorization: Bearer <jwt_token>
 - 400: Invalid file format (not WebVTT)
 - 404: Video not found
 
----
-
-### 3.4.3 DELETE /api/subtitles/:id
+### 4.4.3 DELETE /api/subtitles/:id
 
 **Описание:** Изтриване на субтитри.
 
@@ -1213,11 +1185,11 @@ Authorization: Bearer <jwt_token>
 
 \newpage
 
-# 4. WEBSOCKET СЪБИТИЯ
+# 5. WEBSOCKET СЪБИТИЯ
 
-## 4.1 Channel: room:ROOM_ID
+## 5.1 Channel: room:ROOM_ID
 
-### 4.1.1 Присъединяване към канал
+### 5.1.1 Присъединяване към канал
 
 **Client -> Server:**
 ```javascript
@@ -1235,9 +1207,7 @@ channel.join()
 }
 ```
 
----
-
-### 4.1.2 Eventi: Play
+### 5.1.2 Eventi: Play
 
 **Client -> Server:**
 ```javascript
@@ -1253,9 +1223,7 @@ channel.on("play", (payload) => {
 })
 ```
 
----
-
-### 4.1.3 Eventi: Pause
+### 5.1.3 Eventi: Pause
 
 **Client -> Server:**
 ```javascript
@@ -1270,9 +1238,7 @@ channel.on("pause", (payload) => {
 })
 ```
 
----
-
-### 4.1.4 Eventi: Seek
+### 5.1.4 Eventi: Seek
 
 **Client -> Server:**
 ```javascript
@@ -1286,9 +1252,7 @@ channel.on("seek", (payload) => {
 })
 ```
 
----
-
-### 4.1.5 Eventi: User Joined
+### 5.1.5 Eventi: User Joined
 
 **Server -> All Clients:**
 ```javascript
@@ -1298,9 +1262,7 @@ channel.on("user_joined", (payload) => {
 })
 ```
 
----
-
-### 4.1.6 Eventi: User Left
+### 5.1.6 Eventi: User Left
 
 **Server -> All Clients:**
 ```javascript
@@ -1310,9 +1272,7 @@ channel.on("user_left", (payload) => {
 })
 ```
 
----
-
-### 4.1.7 Eventi: User Kicked
+### 5.1.7 Eventi: User Kicked
 
 **Server -> Specific Client:**
 ```javascript
@@ -1326,9 +1286,7 @@ channel.on("user_kicked", (payload) => {
 })
 ```
 
----
-
-### 4.1.8 Kick User (Host only)
+### 5.1.8 Kick User (Host only)
 
 **Client -> Server:**
 ```javascript
@@ -1343,11 +1301,11 @@ channel.push("kick_user", {user_id: "target-user-uuid"})
 
 \newpage
 
-# 5. ИНСТАЛАЦИЯ И НАСТРОЙКА
+# 6. ИНСТАЛАЦИЯ И НАСТРОЙКА
 
-## 5.1 Системни изисквания
+## 6.1 Системни изисквания
 
-### 5.1.1 Software
+### 6.1.1 Software
 
 - **Elixir**: 1.14 или по-нова версия
 - **Erlang/OTP**: 25 или по-нова версия
@@ -1356,41 +1314,39 @@ channel.push("kick_user", {user_id: "target-user-uuid"})
 - **npm**: 8+
 - **FFmpeg**: 4.4+ (за транскодиране)
 
-### 5.1.2 Hardware (минимални)
+### 6.1.2 Hardware (минимални)
 
 - **CPU**: 2 cores
 - **RAM**: 4 GB
 - **Disk**: 20 GB свободно пространство
 - **Network**: 10 Mbps upload/download
 
-### 5.1.3 Hardware (препоръчителни)
+### 6.1.3 Hardware (препоръчителни)
 
 - **CPU**: 4+ cores
 - **RAM**: 8+ GB
 - **Disk**: 100+ GB SSD
 - **Network**: 100 Mbps
 
----
+## 6.2 Стъпки за инсталация
 
-## 5.2 Стъпки за инсталация
-
-### 5.2.1 Клониране на проекта
+### 6.2.1 Клониране на проекта
 
 ```bash
 git clone https://github.com/your-repo/watch-together.git
 cd watch-together
 ```
 
-### 5.2.2 Инсталиране на Elixir dependencies
+### 6.2.2 Инсталиране на Elixir dependencies
 
 ```bash
 mix deps.get
 mix deps.compile
 ```
 
-### 5.2.3 Конфигурация на базата данни
+### 6.2.3 Конфигурация на базата данни
 
-Създайте файл `config/dev.secret.exs`:
+Създайте файл config/dev.secret.exs:
 
 ```elixir
 import Config
@@ -1408,18 +1364,19 @@ config :watch_together, WatchTogetherWeb.Endpoint,
 ```
 
 Генерирайте secret key:
+
 ```bash
 mix phx.gen.secret
 ```
 
-### 5.2.4 Създаване на база данни
+### 6.2.4 Създаване на база данни
 
 ```bash
 mix ecto.create
 mix ecto.migrate
 ```
 
-### 5.2.5 Frontend setup
+### 6.2.5 Frontend setup
 
 ```bash
 cd frontend
@@ -1427,7 +1384,7 @@ npm install
 cd ..
 ```
 
-### 5.2.6 Стартиране на сървъра
+### 6.2.6 Стартиране на сървъра
 
 ```bash
 mix phx.server
@@ -1437,11 +1394,11 @@ mix phx.server
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:4000
 
-### 5.2.7 Cloudflare Tunnel - Публичен достъп
+### 6.2.7 Cloudflare Tunnel - Публичен достъп
 
 За да направите локалната си разработка достъпна от интернет (за тестване или споделяне), използвайте Cloudflare Tunnel.
 
-#### 5.2.7.1 Инсталация на Cloudflare Tunnel
+#### 6.2.7.1 Инсталация на Cloudflare Tunnel
 
 **Linux:**
 ```bash
@@ -1456,11 +1413,11 @@ brew install cloudflare/cloudflare/cloudflared
 ```
 
 **Windows:**
-```powershell
+```
 # Download от https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/
 ```
 
-#### 5.2.7.2 Стартиране на тунел
+#### 6.2.7.2 Стартиране на тунел
 
 **За Frontend (Vite dev server):**
 ```bash
@@ -1475,9 +1432,9 @@ cloudflared tunnel --url http://localhost:5173
 2026-01-05T10:30:00Z INF +--------------------------------------------------------------------------------------------+
 ```
 
-#### 5.2.7.3 Конфигурация на CORS
+#### 6.2.7.3 Конфигурация на CORS
 
-За да работи правилно с Cloudflare URL, уверете се че `lib/watch_together_web/endpoint.ex` съдържа:
+За да работи правилно с Cloudflare URL, уверете се че lib/watch_together_web/endpoint.ex съдържа:
 
 ```elixir
 plug CORSPlug, origin: [
@@ -1487,14 +1444,14 @@ plug CORSPlug, origin: [
 ]
 ```
 
-#### 5.2.7.4 Важни бележки
+#### 6.2.7.4 Важни бележки
 
 1. **URL се променя** - При всяко рестартиране на cloudflared се генерира нов URL
 2. **Подходящо за development** - Не използвайте за production
 3. **Rate limiting** - Cloudflare Tunnel има ограничения за free tier
 4. **WebSocket поддръжка** - Работи перфектно с Phoenix Channels
 
-#### 5.2.7.5 Постоянен тунел (Named Tunnel)
+#### 6.2.7.5 Постоянен тунел (Named Tunnel)
 
 За постоянен URL (не се променя):
 
@@ -1523,11 +1480,11 @@ cloudflared tunnel route dns watch-together watchtogether.yourdomain.com
 cloudflared tunnel run watch-together
 ```
 
-#### 5.2.7.6 Автоматично стартиране
+#### 6.2.7.6 Автоматично стартиране
 
 **systemd service (Linux):**
 
-Създайте `/etc/systemd/system/cloudflared.service`:
+Създайте /etc/systemd/system/cloudflared.service:
 
 ```ini
 [Unit]
@@ -1545,6 +1502,7 @@ WantedBy=multi-user.target
 ```
 
 Активиране:
+
 ```bash
 sudo systemctl enable cloudflared
 sudo systemctl start cloudflared
@@ -1552,27 +1510,26 @@ sudo systemctl status cloudflared
 ```
 
 **Logs:**
+
 ```bash
 # View tunnel logs
 sudo journalctl -u cloudflared -f
 ```
 
----
+## 6.3 Production deployment
 
-## 5.3 Production deployment
+### 6.3.1 Environment variables
 
-### 5.3.1 Environment variables
+Създайте .env файл:
 
-Създайте `.env` файл:
-
-```bash
+```
 DATABASE_URL=postgresql://user:pass@host:5432/watch_together_prod
 SECRET_KEY_BASE=your-secret-key-here
 PORT=4000
 PHX_HOST=your-domain.com
 ```
 
-### 5.3.2 Build за production
+### 6.3.2 Build за production
 
 ```bash
 # Backend
@@ -1587,7 +1544,7 @@ npm run build
 cd ..
 ```
 
-### 5.3.3 Стартиране в production
+### 6.3.3 Стартиране в production
 
 ```bash
 _build/prod/rel/watch_together/bin/watch_together start
@@ -1595,28 +1552,26 @@ _build/prod/rel/watch_together/bin/watch_together start
 
 \newpage
 
-# 6. ИЗПОЛЗВАНЕ НА СИСТЕМАТА
+# 7. ИЗПОЛЗВАНЕ НА СИСТЕМАТА
 
-## 6.1 Регистрация и вход
+## 7.1 Регистрация и вход
 
-### 6.1.1 Регистрация
+### 7.1.1 Регистрация
 
 1. Отворете браузър на http://localhost:5173
 2. Попълнете Email и Password
 3. Натиснете "Register"
 4. Автоматично влизате в системата
 
-### 6.1.2 Вход
+### 7.1.2 Вход
 
 1. Попълнете Email и Password
 2. Натиснете "Login"
 3. Пренасочване към начална страница
 
----
+## 7.2 Качване на видео
 
-## 6.2 Качване на видео
-
-### 6.2.1 Локално видео
+### 7.2.1 Локално видео
 
 1. Натиснете "Upload Video"
 2. Изберете MP4 файл от компютъра
@@ -1624,16 +1579,14 @@ _build/prod/rel/watch_together/bin/watch_together start
 4. Натиснете "Upload"
 5. Изчакайте прогрес бара да завърши
 
-### 6.2.2 Google Drive видео
+### 7.2.2 Google Drive видео
 
 1. Натиснете "Add Google Drive Video"
 2. Вмъкнете споделен Google Drive линк
 3. Попълнете заглавие
 4. Натиснете "Add Video"
 
----
-
-## 6.3 Качване на субтитри
+## 7.3 Качване на субтитри
 
 1. Изберете видео от списъка
 2. Натиснете "Upload Subtitle"
@@ -1644,6 +1597,7 @@ _build/prod/rel/watch_together/bin/watch_together start
 **Формат на субтитри:** WebVTT (.vtt)
 
 Пример:
+
 ```
 WEBVTT
 
@@ -1654,45 +1608,37 @@ WEBVTT
 Втори ред субтитри
 ```
 
----
-
-## 6.4 Създаване на стая
+## 7.4 Създаване на стая
 
 1. Изберете видео от списъка
 2. Натиснете "Create Room"
 3. Автоматично влизате в стаята като Host
 4. Копирайте room кода за споделяне
 
----
-
-## 6.5 Присъединяване към стая
+## 7.5 Присъединяване към стая
 
 1. Получете room код от Host
 2. Въведете кода в полето "Room Code"
 3. Натиснете "Join Room"
 4. Автоматично се присъединявате
 
----
+## 7.6 Управление на стая (Host)
 
-## 6.6 Управление на стая (Host)
-
-### 6.6.1 Контрол на възпроизвеждането
+### 7.6.1 Контрол на възпроизвеждането
 
 - **Play**: Стартира видеото за всички
 - **Pause**: Пауза за всички
 - **Seek**: Премотаване синхронизирано
 
-### 6.6.2 Премахване на участник (Kick)
+### 7.6.2 Премахване на участник (Kick)
 
 1. Вижте списъка с участници
 2. Натиснете "Kick" до името на участника
 3. Участникът автоматично напуска стаята
 
----
+## 7.7 Участие в стая (Participant)
 
-## 6.7 Участие в стая (Participant)
-
-### 6.7.1 Контрол на възпроизвеждането
+### 7.7.1 Контрол на възпроизвеждането
 
 Всички участници могат да контролират възпроизвеждането:
 - Play/Pause бутони
@@ -1701,17 +1647,17 @@ WEBVTT
 
 **Важно:** Всички действия се синхронизират автоматично!
 
-### 6.7.2 Напускане на стая
+### 7.7.2 Напускане на стая
 
 Натиснете логото в горния ляв ъгъл за да напуснете стаята.
 
 \newpage
 
-# 7. ТЕХНИЧЕСКИ ДЕТАЙЛИ
+# 8. ТЕХНИЧЕСКИ ДЕТАЙЛИ
 
-## 7.1 Видео транскодиране
+## 8.1 Видео транскодиране
 
-### 7.1.1 HLS формат
+### 8.1.1 HLS формат
 
 Системата автоматично транскодира MP4 файлове в HLS (HTTP Live Streaming) формат за адаптивно качество.
 
@@ -1725,7 +1671,7 @@ WEBVTT
    - 480p (low)
    - 360p (very low)
 
-### 7.1.2 FFmpeg команди
+### 8.1.2 FFmpeg команди
 
 ```bash
 # Generate HLS playlist
@@ -1755,11 +1701,9 @@ ffmpeg -i input.mp4 \
   stream_%v.m3u8
 ```
 
----
+## 8.2 Real-time синхронизация
 
-## 7.2 Real-time синхронизация
-
-### 7.2.1 WebSocket protocol
+### 8.2.1 WebSocket protocol
 
 Използва Phoenix Channels с WebSocket transport:
 
@@ -1784,7 +1728,7 @@ channel.join()
   });
 ```
 
-### 7.2.2 Event синхронизация
+### 8.2.2 Event синхронизация
 
 **Предотвратяване на event loops:**
 
@@ -1808,13 +1752,12 @@ channel.on("play", (payload) => {
 });
 ```
 
----
+## 8.3 Аутентикация и сигурност
 
-## 7.3 Аутентикация и сигурност
-
-### 7.3.1 JWT Tokens
+### 8.3.1 JWT Tokens
 
 **Структура:**
+
 ```
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
 eyJ1c2VyX2lkIjoidXVpZC1oZXJlIiwiZW1haWwiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzA2MjAwMDAwfQ.
@@ -1822,6 +1765,7 @@ signature-here
 ```
 
 **Payload:**
+
 ```json
 {
   "user_id": "uuid-here",
@@ -1832,7 +1776,7 @@ signature-here
 
 **Експирация:** 7 дни от създаване
 
-### 7.3.2 Password hashing
+### 8.3.2 Password hashing
 
 **Bcrypt с cost factor 12:**
 
@@ -1845,7 +1789,7 @@ Bcrypt.verify_pass("password123", password_hash)
 # => true
 ```
 
-### 7.3.3 CORS Policy
+### 8.3.3 CORS Policy
 
 ```elixir
 plug CORSPlug, origin: [
@@ -1855,13 +1799,12 @@ plug CORSPlug, origin: [
 ]
 ```
 
----
+## 8.4 File Storage
 
-## 7.4 File Storage
-
-### 7.4.1 Локално съхранение
+### 8.4.1 Локално съхранение
 
 **Структура:**
+
 ```
 priv/static/uploads/
 ├── video_1.mp4
@@ -1876,7 +1819,7 @@ priv/static/uploads/
         └── subtitle_en.vtt
 ```
 
-### 7.4.2 Google Drive интеграция
+### 8.4.2 Google Drive интеграция
 
 **Direct streaming:**
 - User предоставя споделен линк
@@ -1884,6 +1827,7 @@ priv/static/uploads/
 - HLS.js зарежда директно от Google Drive
 
 **Format на линк:**
+
 ```
 https://drive.google.com/file/d/FILE_ID/view?usp=sharing
 
@@ -1891,28 +1835,28 @@ https://drive.google.com/file/d/FILE_ID/view?usp=sharing
 https://drive.google.com/uc?export=download&id=FILE_ID
 ```
 
----
+## 8.5 Производителност
 
-## 7.5 Производителност
-
-### 7.5.1 Database индекси
+### 8.5.1 Database индекси
 
 **Критични индекси:**
-- `users.email` (UNIQUE)
-- `videos.uploaded_by_id`
-- `videos.status`
-- `room_members.room_id`
-- `room_members.user_id`
+- users.email (UNIQUE)
+- videos.uploaded_by_id
+- videos.status
+- room_members.room_id
+- room_members.user_id
 
 **JSONB индекси:**
+
 ```sql
 CREATE INDEX idx_videos_metadata ON videos USING GIN (metadata);
 CREATE INDEX idx_playback_events_data ON playback_events USING GIN (event_data);
 ```
 
-### 7.5.2 Connection pooling
+### 8.5.2 Connection pooling
 
 **Ecto configuration:**
+
 ```elixir
 config :watch_together, WatchTogether.Repo,
   pool_size: 10,
@@ -1920,9 +1864,10 @@ config :watch_together, WatchTogether.Repo,
   queue_interval: 1000
 ```
 
-### 7.5.3 Caching strategy
+### 8.5.3 Caching strategy
 
 **ETS caching за active rooms:**
+
 ```elixir
 # Cache room state in ETS
 :ets.new(:room_cache, [:named_table, :public, :set])
@@ -1931,9 +1876,9 @@ config :watch_together, WatchTogether.Repo,
 
 \newpage
 
-# 8. UML ДИАГРАМИ
+# 9. UML ДИАГРАМИ
 
-## 8.1 Class Diagram
+## 9.1 Class Diagram
 
 ```
 ┌─────────────────────────┐
@@ -2009,9 +1954,7 @@ config :watch_together, WatchTogether.Repo,
 └─────────────────────────┘
 ```
 
----
-
-## 8.2 Sequence Diagram - Създаване на стая
+## 9.2 Sequence Diagram - Създаване на стая
 
 ```
 User        Frontend       API          Channel       Database
@@ -2047,9 +1990,7 @@ User        Frontend       API          Channel       Database
  │              │            │             │              │
 ```
 
----
-
-## 8.3 Sequence Diagram - Video Sync
+## 9.3 Sequence Diagram - Video Sync
 
 ```
 User A      Player A    Channel A    Server    Channel B    Player B    User B
@@ -2071,9 +2012,7 @@ User A      Player A    Channel A    Server    Channel B    Player B    User B
   │            │           │           │           │           │           │
 ```
 
----
-
-## 8.4 Use Case Diagram
+## 9.4 Use Case Diagram
 
 ```
                     ┌──────────────────┐
@@ -2111,29 +2050,29 @@ User A      Player A    Channel A    Server    Channel B    Player B    User B
 
 \newpage
 
-# 9. БЪДЕЩИ ПОДОБРЕНИЯ
+# 10. БЪДЕЩИ ПОДОБРЕНИЯ
 
-## 9.1 Функционалности
+## 10.1 Функционалности
 
-### 9.1.1 Chat система
+### 10.1.1 Chat система
 
 - Real-time чат в стаите
 - Emoji поддръжка
 - File sharing в чата
 
-### 9.1.2 Video плейлист
+### 10.1.2 Video плейлист
 
 - Множество видеа в една стая
 - Автоматично преминаване към следващо
 - Shuffle и repeat режими
 
-### 9.1.3 Recording
+### 10.1.3 Recording
 
 - Запис на стая session
 - Replay функционалност
 - Export като видео файл
 
-### 9.1.4 Screen sharing
+### 10.1.4 Screen sharing
 
 - Споделяне на екран вместо видео
 - Collaborative viewing на документи
@@ -2141,27 +2080,27 @@ User A      Player A    Channel A    Server    Channel B    Player B    User B
 
 ---
 
-## 9.2 Технически подобрения
+## 10.2 Технически подобрения
 
-### 9.2.1 CDN интеграция
+### 10.2.1 CDN интеграция
 
 - Cloudflare CDN за видео файлове
 - Глобално разпределение
 - Намаляване на latency
 
-### 9.2.2 Video качество адаптация
+### 10.2.2 Video качество адаптация
 
 - Автоматично избиране на качество спрямо bandwidth
 - Smooth transitions между качества
 - Manual quality selector
 
-### 9.2.3 Mobile приложение
+### 10.2.3 Mobile приложение
 
 - iOS приложение (Swift)
 - Android приложение (Kotlin)
 - React Native алтернатива
 
-### 9.2.4 Analytics
+### 10.2.4 Analytics
 
 - Watch time статистики
 - User engagement metrics
@@ -2169,21 +2108,21 @@ User A      Player A    Channel A    Server    Channel B    Player B    User B
 
 ---
 
-## 9.3 Scalability
+## 10.3 Scalability
 
-### 9.3.1 Horizontal scaling
+### 10.3.1 Horizontal scaling
 
 - Multiple Phoenix nodes
 - Redis за shared state
 - Load balancing
 
-### 9.3.2 Database optimization
+### 10.3.2 Database optimization
 
 - Read replicas
 - Partitioning на videos таблица
 - Materialized views
 
-### 9.3.3 Microservices
+### 10.3.3 Microservices
 
 - Separate transcode service
 - Separate auth service
@@ -2191,9 +2130,9 @@ User A      Player A    Channel A    Server    Channel B    Player B    User B
 
 ---
 
-## 9.4 Архитектурни ограничения и планирани подобрения
+## 10.4 Архитектурни ограничения и планирани подобрения
 
-### 9.4.1 Frontend: Миграция от Vanilla JavaScript
+### 10.4.1 Frontend: Миграция от Vanilla JavaScript
 
 **Текущ проблем:**
 
@@ -2322,7 +2261,7 @@ export default {
 
 ---
 
-### 9.4.2 Storage: Миграция към Object Storage
+### 10.4.2 Storage: Миграция към Object Storage
 
 **Текущ проблем:**
 
@@ -2466,7 +2405,7 @@ end
 
 ---
 
-### 9.4.3 Transcoding: Separate Worker Service
+### 10.4.3 Transcoding: Separate Worker Service
 
 **Текущ проблем:**
 
@@ -2616,11 +2555,11 @@ end
 
 \newpage
 
-# 10. TROUBLESHOOTING
+# 11. TROUBLESHOOTING
 
-## 10.1 Чести проблеми
+## 11.1 Чести проблеми
 
-### 10.1.1 Видеото не се възпроизвежда
+### 11.1.1 Видеото не се възпроизвежда
 
 **Симптоми:** Черен екран, no video loads
 
@@ -2630,7 +2569,7 @@ end
 3. Check network tab - дали manifest.m3u8 се зарежда
 4. Проверете FFmpeg logs за transcode грешки
 
-### 10.1.2 Субтитрите не се показват
+### 11.1.2 Субтитрите не се показват
 
 **Симптоми:** Subtitle track се вижда но не се показва текст
 
@@ -2641,6 +2580,7 @@ end
 4. Validate WebVTT syntax
 
 **Правилен WebVTT формат:**
+
 ```
 WEBVTT
 
@@ -2648,7 +2588,7 @@ WEBVTT
 Text here
 ```
 
-### 10.1.3 WebSocket disconnection
+### 11.1.3 WebSocket disconnection
 
 **Симптоми:** Events не се синхронизират
 
@@ -2658,7 +2598,7 @@ Text here
 3. Check Phoenix logs за errors
 4. Restart Phoenix server
 
-### 10.1.4 Database connection errors
+### 11.1.4 Database connection errors
 
 **Симптоми:** Can't connect to database
 
@@ -2668,44 +2608,44 @@ Text here
 3. Test connection: `psql -U postgres -d watch_together_dev`
 4. Check PostgreSQL logs
 
----
+## 11.2 Log файлове
 
-## 10.2 Log файлове
-
-### 10.2.1 Phoenix logs
+### 11.2.1 Phoenix logs
 
 **Location:** `_build/dev/lib/watch_together/priv/log/`
 
 **Viewing:**
+
 ```bash
 tail -f _build/dev/lib/watch_together/priv/log/dev.log
 ```
 
-### 10.2.2 FFmpeg logs
+### 11.2.2 FFmpeg logs
 
 **Location:** `/tmp/ffmpeg_*.log`
 
 **Viewing:**
+
 ```bash
 tail -f /tmp/ffmpeg_transcode.log
 ```
 
-### 10.2.3 PostgreSQL logs
+### 11.2.3 PostgreSQL logs
 
 **Ubuntu:** `/var/log/postgresql/postgresql-14-main.log`
 
 **Viewing:**
+
 ```bash
 sudo tail -f /var/log/postgresql/postgresql-14-main.log
 ```
 
----
+## 11.3 Performance issues
 
-## 10.3 Performance issues
-
-### 10.3.1 Slow video loading
+### 11.3.1 Slow video loading
 
 **Diagnosis:**
+
 ```bash
 # Check disk I/O
 iostat -x 1
@@ -2719,9 +2659,10 @@ iftop
 - Enable CDN
 - Reduce video bitrate
 
-### 10.3.2 High CPU usage
+### 11.3.2 High CPU usage
 
 **Diagnosis:**
+
 ```bash
 # Check process CPU
 top -p $(pgrep beam.smp)
@@ -2735,10 +2676,11 @@ ps aux | grep ffmpeg
 - Use lower FFmpeg preset (faster)
 - Add more CPU cores
 
-### 10.3.3 Memory leaks
+### 11.3.3 Memory leaks
 
 **Diagnosis:**
-```bash
+
+```elixir
 # Monitor Erlang memory
 :observer.start()
 ```
@@ -2750,9 +2692,9 @@ ps aux | grep ffmpeg
 
 \newpage
 
-# 11. ЗАКЛЮЧЕНИЕ
+# 12. ЗАКЛЮЧЕНИЕ
 
-## 11.1 Резюме
+## 12.1 Резюме
 
 WatchTogether е пълнофункционална платформа за синхронизирано гледане на видео съдържание, изградена с модерни технологии. Системата предлага:
 
@@ -2762,7 +2704,7 @@ WatchTogether е пълнофункционална платформа за си
 - **User-friendly интерфейс** с Plyr video player
 - **Гъвкаво съхранение** - локално и Google Drive
 
-## 11.2 Ключови постижения
+## 12.2 Ключови постижения
 
 1. **Пълна real-time синхронизация** между множество потребители
 2. **HLS транскодиране** за адаптивно качество
@@ -2770,7 +2712,7 @@ WatchTogether е пълнофункционална платформа за си
 4. **Robust аутентикация** с JWT tokens
 5. **Production-ready** код и архитектура
 
-## 11.3 Технологични решения
+## 12.3 Технологични решения
 
 Използвани са industry-standard решения:
 - **Elixir/Phoenix** за concurrency и fault tolerance
@@ -2779,7 +2721,7 @@ WatchTogether е пълнофункционална платформа за си
 - **FFmpeg** за professional video processing
 - **HLS** за adaptive streaming
 
-## 11.4 Препоръки за production
+## 12.4 Препоръки за production
 
 При deployment в production препоръчваме:
 
@@ -2792,7 +2734,7 @@ WatchTogether е пълнофункционална платформа за си
 7. **Rate limiting** за API endpoints
 8. **Log aggregation** с ELK stack
 
-## 11.5 Поддръжка
+## 12.5 Поддръжка
 
 За въпроси и support:
 - **Email:** support@watchtogether.com
@@ -2803,13 +2745,11 @@ WatchTogether е пълнофункционална платформа за си
 
 **Край на документация**
 
----
-
 **Версия:** 1.0
 **Дата:** Януари 2026
 **Автор:** WatchTogether Development Team
 
----
+\newpage
 
 # APPENDIX
 
@@ -2829,6 +2769,7 @@ WatchTogether е пълнофункционална платформа за си
 ## B. Използвани команди
 
 ### Mix commands
+
 ```bash
 mix deps.get              # Install dependencies
 mix ecto.create           # Create database
@@ -2839,6 +2780,7 @@ mix release               # Build release
 ```
 
 ### Database commands
+
 ```bash
 psql -U postgres                    # Connect to PostgreSQL
 createdb watch_together_dev         # Create database
@@ -2847,6 +2789,7 @@ psql watch_together_dev < backup.sql     # Restore
 ```
 
 ### FFmpeg commands
+
 ```bash
 # Check video info
 ffprobe -v error -show_format -show_streams video.mp4
@@ -2886,30 +2829,31 @@ GOOGLE_DRIVE_API_KEY=your-api-key
 
 ## D. SQL Schema Reference
 
-Пълна SQL схема е налична в:
-`priv/repo/structure.sql`
+Пълна SQL схема е налична в: `priv/repo/structure.sql`
 
 Generate schema:
+
 ```bash
 mix ecto.dump
 ```
 
-\newpage
-
 ## E. Контакти и ресурси
 
 ### Официални линкове
+
 - **Уебсайт:** https://watchtogether.com
 - **GitHub:** https://github.com/your-org/watch-together
 - **Documentation:** https://docs.watchtogether.com
 
 ### Технологии документация
+
 - **Phoenix:** https://hexdocs.pm/phoenix
 - **Ecto:** https://hexdocs.pm/ecto
 - **Plyr.js:** https://plyr.io
 - **HLS.js:** https://github.com/video-dev/hls.js
 
 ### Community
+
 - **Elixir Forum:** https://elixirforum.com
 - **Phoenix Discord:** https://discord.gg/elixir
 - **Stack Overflow:** Tag [elixir] [phoenix-framework]
@@ -2917,3 +2861,4 @@ mix ecto.dump
 ---
 
 **Благодарим че използвате WatchTogether!**
+
